@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import fr.gherriy.relais.api.cleapi.CleApiIntrouvableException;
 import fr.gherriy.relais.api.compte.CompteIntrouvableException;
 import fr.gherriy.relais.api.compte.EmailDejaUtiliseException;
 import fr.gherriy.relais.api.securite.IdentifiantsInvalidesException;
@@ -24,6 +25,12 @@ public class GestionnaireErreurs extends ResponseEntityExceptionHandler {
     ProblemDetail emailDejaUtilise(EmailDejaUtiliseException exception) {
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
         probleme.setTitle("Email déjà utilisé");
+        return probleme;
+    }
+        @ExceptionHandler(CleApiIntrouvableException.class)
+    ProblemDetail cleApiIntrouvable(CleApiIntrouvableException exception) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+        probleme.setTitle("Clé d'API introuvable");
         return probleme;
     }
         @ExceptionHandler(CompteIntrouvableException.class)

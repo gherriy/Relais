@@ -44,6 +44,9 @@ public class CleApi {
     @Column(name = "revoquee_le")
     private Instant revoqueeLe;
 
+    @Column(name = "derniere_utilisation_le")
+    private Instant derniereUtilisationLe;
+
     protected CleApi() {
     }
 
@@ -55,6 +58,12 @@ public class CleApi {
         this.prefixe = prefixe;
         this.hash = hash;
         this.creeLe = Instant.now();
+    }
+
+    public void revoquer() {
+        if (revoqueeLe == null) {
+            revoqueeLe = Instant.now();
+        }
     }
 
     public UUID getId() {
@@ -87,5 +96,9 @@ public class CleApi {
 
     public Instant getRevoqueeLe() {
         return revoqueeLe;
+    }
+
+    public Instant getDerniereUtilisationLe() {
+        return derniereUtilisationLe;
     }
 }

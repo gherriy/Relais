@@ -14,8 +14,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import fr.gherriy.relais.api.compte.CompteIntrouvableException;
 import fr.gherriy.relais.api.compte.EmailDejaUtiliseException;
-
+import fr.gherriy.relais.api.securite.IdentifiantsInvalidesException;
 @RestControllerAdvice
 public class GestionnaireErreurs extends ResponseEntityExceptionHandler {
 
@@ -23,6 +24,18 @@ public class GestionnaireErreurs extends ResponseEntityExceptionHandler {
     ProblemDetail emailDejaUtilise(EmailDejaUtiliseException exception) {
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
         probleme.setTitle("Email déjà utilisé");
+        return probleme;
+    }
+        @ExceptionHandler(CompteIntrouvableException.class)
+    ProblemDetail compteIntrouvable(CompteIntrouvableException exception) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+        probleme.setTitle("Compte introuvable");
+        return probleme;
+    }
+        @ExceptionHandler(IdentifiantsInvalidesException.class)
+    ProblemDetail identifiantsInvalides(IdentifiantsInvalidesException exception) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, exception.getMessage());
+        probleme.setTitle("Identifiants invalides");
         return probleme;
     }
 

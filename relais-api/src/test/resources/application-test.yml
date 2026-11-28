@@ -1,0 +1,3 @@
+relais:
+  jwt:
+    secret: secret-de-test-uniquement-pour-les-tests-automatiques

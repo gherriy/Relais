@@ -50,7 +50,7 @@ public class GestionnaireErreurs extends ResponseEntityExceptionHandler {
         probleme.setTitle("Clé d'API invalide");
         return probleme;
     }
-    
+
     @ExceptionHandler(IdentifiantsInvalidesException.class)
     ProblemDetail identifiantsInvalides(IdentifiantsInvalidesException exception) {
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, exception.getMessage());

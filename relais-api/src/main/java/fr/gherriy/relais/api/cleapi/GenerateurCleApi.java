@@ -27,7 +27,7 @@ public class GenerateurCleApi {
         return new CleGeneree(valeur, prefixe, hacher(valeur));
     }
 
-    private String hacher(String valeur) {
+    String hacher(String valeur) {
         try {
             byte[] hash = MessageDigest.getInstance("SHA-256")
                     .digest(valeur.getBytes(StandardCharsets.UTF_8));

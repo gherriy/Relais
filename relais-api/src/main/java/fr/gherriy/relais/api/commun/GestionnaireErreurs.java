@@ -17,7 +17,9 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import fr.gherriy.relais.api.cleapi.CleApiIntrouvableException;
 import fr.gherriy.relais.api.compte.CompteIntrouvableException;
 import fr.gherriy.relais.api.compte.EmailDejaUtiliseException;
+import fr.gherriy.relais.api.securite.CleApiInvalideException;
 import fr.gherriy.relais.api.securite.IdentifiantsInvalidesException;
+
 @RestControllerAdvice
 public class GestionnaireErreurs extends ResponseEntityExceptionHandler {
 
@@ -27,19 +29,29 @@ public class GestionnaireErreurs extends ResponseEntityExceptionHandler {
         probleme.setTitle("Email déjà utilisé");
         return probleme;
     }
-        @ExceptionHandler(CleApiIntrouvableException.class)
+
+    @ExceptionHandler(CleApiIntrouvableException.class)
     ProblemDetail cleApiIntrouvable(CleApiIntrouvableException exception) {
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
         probleme.setTitle("Clé d'API introuvable");
         return probleme;
     }
-        @ExceptionHandler(CompteIntrouvableException.class)
+
+    @ExceptionHandler(CompteIntrouvableException.class)
     ProblemDetail compteIntrouvable(CompteIntrouvableException exception) {
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
         probleme.setTitle("Compte introuvable");
         return probleme;
     }
-        @ExceptionHandler(IdentifiantsInvalidesException.class)
+
+    @ExceptionHandler(CleApiInvalideException.class)
+    ProblemDetail cleApiInvalide(CleApiInvalideException exception) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, exception.getMessage());
+        probleme.setTitle("Clé d'API invalide");
+        return probleme;
+    }
+    
+    @ExceptionHandler(IdentifiantsInvalidesException.class)
     ProblemDetail identifiantsInvalides(IdentifiantsInvalidesException exception) {
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, exception.getMessage());
         probleme.setTitle("Identifiants invalides");
@@ -52,7 +64,6 @@ public class GestionnaireErreurs extends ResponseEntityExceptionHandler {
         Map<String, String> erreurs = new LinkedHashMap<>();
         exception.getBindingResult().getFieldErrors()
                 .forEach(erreur -> erreurs.putIfAbsent(erreur.getField(), erreur.getDefaultMessage()));
-
         ProblemDetail probleme = exception.getBody();
         probleme.setDetail("Un ou plusieurs champs sont invalides");
         probleme.setProperty("erreurs", erreurs);

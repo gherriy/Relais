@@ -1,0 +1,129 @@
+package fr.gherriy.relais.api.notification;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+
+import fr.gherriy.relais.api.cleapi.AuthentificationCleApiService;
+import fr.gherriy.relais.api.cleapi.CleApiAuthentifiee;
+import fr.gherriy.relais.api.cleapi.Environnement;
+import fr.gherriy.relais.api.notification.dto.NotificationAccepteeResponse;
+import fr.gherriy.relais.api.securite.PointEntreeCleApi;
+import fr.gherriy.relais.api.securite.SecuriteCleApiConfig;
+import fr.gherriy.relais.api.securite.SecurityConfig;
+
+@WebMvcTest(NotificationController.class)
+@Import({ SecurityConfig.class, SecuriteCleApiConfig.class, PointEntreeCleApi.class })
+class NotificationControllerTest {
+
+    private static final String CLE = "rl_test_secret";
+
+    private final CleApiAuthentifiee application =
+            new CleApiAuthentifiee(UUID.randomUUID(), UUID.randomUUID(), Environnement.TEST);
+
+    @Autowired
+    private MockMvcTester mvc;
+
+    @MockitoBean
+    private NotificationService notificationService;
+
+    @MockitoBean
+    private AuthentificationCleApiService authentificationCleApiService;
+
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
+
+    @BeforeEach
+    void preparer() {
+        when(authentificationCleApiService.authentifier(CLE)).thenReturn(Optional.of(application));
+    }
+
+    @Test
+    void doitAccepterLaNotificationAvecUn202EtRenvoyerSonIdEtSonStatut() {
+        UUID id = UUID.randomUUID();
+        when(notificationService.creer(eq(application), any()))
+                .thenReturn(new NotificationAccepteeResponse(id, StatutNotification.EN_ATTENTE));
+
+        MvcTestResult resultat = envoyer("""
+                {"canal": "EMAIL", "destinataire": "client@exemple.fr",
+                 "sujet": "Bienvenue", "contenu": "Merci pour votre inscription."}
+                """);
+
+        assertThat(resultat).hasStatus(HttpStatus.ACCEPTED);
+        assertThat(resultat).bodyJson().extractingPath("$.id").isEqualTo(id.toString());
+        assertThat(resultat).bodyJson().extractingPath("$.statut").isEqualTo("EN_ATTENTE");
+    }
+
+    @Test
+    void doitRefuserUnDestinataireQuiNEstPasUnEmail() {
+        MvcTestResult resultat = envoyer("""
+                {"canal": "EMAIL", "destinataire": "pas-un-email",
+                 "sujet": "Bienvenue", "contenu": "Merci."}
+                """);
+
+        assertThat(resultat).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(resultat).bodyJson().extractingPath("$.erreurs.destinataire")
+                .isEqualTo("Le destinataire doit être une adresse email valide");
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    void doitSignalerChaqueChampManquant() {
+        MvcTestResult resultat = envoyer("""
+                {"destinataire": "client@exemple.fr"}
+                """);
+
+        assertThat(resultat).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(resultat).bodyJson().extractingPath("$.erreurs.canal").isEqualTo("Le canal est obligatoire (EMAIL)");
+        assertThat(resultat).bodyJson().extractingPath("$.erreurs.sujet").isEqualTo("Le sujet est obligatoire");
+        assertThat(resultat).bodyJson().extractingPath("$.erreurs.contenu").isEqualTo("Le contenu est obligatoire");
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    void doitRefuserUnCanalInconnu() {
+        MvcTestResult resultat = envoyer("""
+                {"canal": "PIGEON", "destinataire": "client@exemple.fr",
+                 "sujet": "Bienvenue", "contenu": "Merci."}
+                """);
+
+        assertThat(resultat).hasStatus(HttpStatus.BAD_REQUEST);
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    void doitRenvoyer401SansCleDApi() {
+        MvcTestResult resultat = mvc.post().uri("/v1/notifications")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{}")
+                .exchange();
+
+        assertThat(resultat).hasStatus(HttpStatus.UNAUTHORIZED);
+        verifyNoInteractions(notificationService);
+    }
+
+    private MvcTestResult envoyer(String corps) {
+        return mvc.post().uri("/v1/notifications")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + CLE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(corps)
+                .exchange();
+    }
+}

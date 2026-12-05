@@ -11,12 +11,11 @@ spring:
     properties:
       hibernate:
         format_sql: true
-
+  kafka:
+    bootstrap-servers: localhost:9092
 logging:
   level:
     org.hibernate.SQL: debug
-
-
 relais:
   jwt:
     secret: ${RELAIS_JWT_SECRET}

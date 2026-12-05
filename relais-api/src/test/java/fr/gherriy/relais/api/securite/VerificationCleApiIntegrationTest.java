@@ -1,11 +1,10 @@
 package fr.gherriy.relais.api.securite;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -141,7 +140,7 @@ class VerificationCleApiIntegrationTest {
     private record Application(String email, UUID compteId, UUID cleId, String cle) {
     }
 
-    /** Route réservée aux tests : les vraies routes /v1/** arrivent avec REL-14. */
+    /** Route réservée aux tests : vérifie le filtre sans dépendre d'une route métier. */
     @RestController
     static class ControleurDeTest {
 

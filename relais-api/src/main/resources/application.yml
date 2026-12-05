@@ -11,6 +11,15 @@ spring:
     web:
       pageable:
         max-page-size: 100
+  kafka:
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      properties:
+        spring.json.add.type.headers: false
+        max.block.ms: 5000
 relais:
   jwt:
     duree: 1h
+

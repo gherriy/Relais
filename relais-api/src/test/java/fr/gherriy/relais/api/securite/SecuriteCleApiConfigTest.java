@@ -93,7 +93,7 @@ class SecuriteCleApiConfigTest {
         assertThat(resultat).bodyJson().extractingPath("$.detail").isEqualTo("Clé d'API manquante ou invalide");
     }
 
-    /** Route réservée aux tests : les vraies routes /v1/** arrivent avec REL-14. */
+    /** Route réservée aux tests : vérifie le filtre sans dépendre d'une route métier. */
     @RestController
     static class ControleurDeTest {
 

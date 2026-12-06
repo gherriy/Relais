@@ -14,7 +14,7 @@ import fr.gherriy.relais.envoi.email.EnvoyeurEmail;
 @Component
 public class EcouteurNotifications {
 
-    static final String TOPIC_NOTIFICATIONS_DEMANDEES = "notifications.demandees";
+    public static final String TOPIC_NOTIFICATIONS_DEMANDEES = "notifications.demandees";
 
     private static final Logger log = LoggerFactory.getLogger(EcouteurNotifications.class);
 

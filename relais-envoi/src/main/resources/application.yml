@@ -20,4 +20,8 @@ server:
 relais:
   envoi:
     expediteur: notifications@relais.local
+    reessais:
+      essais: 3
+      delai-initial: 2s
+      multiplicateur: 2
 

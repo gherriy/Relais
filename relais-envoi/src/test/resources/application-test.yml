@@ -1,0 +1,5 @@
+# Valeur provisoire : Spring Boot ne crée le JavaMailSender que si spring.mail.host existe au démarrage.
+# Le vrai hôte et le vrai port du conteneur Mailpit sont fournis par TestcontainersConfiguration.
+spring:
+  mail:
+    host: localhost

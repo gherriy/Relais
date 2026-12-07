@@ -12,6 +12,15 @@ spring:
       pageable:
         max-page-size: 100
   kafka:
+    consumer:
+      group-id: relais-api
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        spring.json.value.default.type: fr.gherriy.relais.api.notification.ResultatTentative
+        spring.json.use.type.headers: false
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
@@ -19,6 +28,8 @@ spring:
       properties:
         spring.json.add.type.headers: false
         max.block.ms: 5000
+    listener:
+      ack-mode: record
 relais:
   jwt:
     duree: 1h

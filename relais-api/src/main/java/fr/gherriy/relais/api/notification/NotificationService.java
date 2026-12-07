@@ -1,5 +1,7 @@
 package fr.gherriy.relais.api.notification;
 
+import java.util.UUID;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -13,6 +15,7 @@ import fr.gherriy.relais.api.compte.Compte;
 import fr.gherriy.relais.api.compte.CompteRepository;
 import fr.gherriy.relais.api.notification.dto.CreationNotificationRequest;
 import fr.gherriy.relais.api.notification.dto.NotificationAccepteeResponse;
+import fr.gherriy.relais.api.notification.dto.NotificationResponse;
 
 @Service
 @Transactional(readOnly = true)
@@ -48,5 +51,12 @@ public class NotificationService {
         log.info("Notification acceptée : compteId={}, notificationId={}, canal={}",
                 application.compteId(), notification.getId(), notification.getCanal());
         return NotificationAccepteeResponse.depuis(notification);
+    }
+
+    /** Cherche la notification dans le compte de l'application : celle d'un autre compte est « introuvable ». */
+    public NotificationResponse trouver(CleApiAuthentifiee application, UUID id) {
+        return notificationRepository.findByIdAndCompteId(id, application.compteId())
+                .map(NotificationResponse::depuis)
+                .orElseThrow(NotificationIntrouvableException::new);
     }
 }

@@ -56,7 +56,7 @@ public class Notification {
     protected Notification() {
         // requis par JPA
     }
-    
+
     public Notification(Compte compte, CleApi cleApi, Canal canal, String destinataire, String sujet,
     String contenu) {
         this.id = UUID.randomUUID();
@@ -69,6 +69,19 @@ public class Notification {
         this.statut = StatutNotification.EN_ATTENTE;
         this.creeLe = Instant.now();
         this.misAJourLe = this.creeLe;
+    }
+
+    void marquerEnvoyee() {
+        changerStatut(StatutNotification.ENVOYEE);
+    }
+
+    void marquerEchec() {
+        changerStatut(StatutNotification.ECHEC);
+    }
+
+    private void changerStatut(StatutNotification nouveauStatut) {
+        this.statut = nouveauStatut;
+        this.misAJourLe = Instant.now();
     }
 
     public UUID getId() {

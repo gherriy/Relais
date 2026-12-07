@@ -17,6 +17,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import fr.gherriy.relais.api.cleapi.CleApiIntrouvableException;
 import fr.gherriy.relais.api.compte.CompteIntrouvableException;
 import fr.gherriy.relais.api.compte.EmailDejaUtiliseException;
+import fr.gherriy.relais.api.notification.NotificationIntrouvableException;
 import fr.gherriy.relais.api.securite.CleApiInvalideException;
 import fr.gherriy.relais.api.securite.IdentifiantsInvalidesException;
 
@@ -41,6 +42,13 @@ public class GestionnaireErreurs extends ResponseEntityExceptionHandler {
     ProblemDetail compteIntrouvable(CompteIntrouvableException exception) {
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
         probleme.setTitle("Compte introuvable");
+        return probleme;
+    }
+
+    @ExceptionHandler(NotificationIntrouvableException.class)
+    ProblemDetail notificationIntrouvable(NotificationIntrouvableException exception) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+        probleme.setTitle("Notification introuvable");
         return probleme;
     }
 

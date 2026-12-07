@@ -38,6 +38,16 @@ public class Tentative {
     private Instant tenteeLe;
 
     protected Tentative() {
+        // requis par JPA
+    }
+
+    Tentative(Notification notification, int numero, StatutTentative statut, String messageErreur, Instant tenteeLe) {
+        this.id = UUID.randomUUID();
+        this.notification = notification;
+        this.numero = (short) numero;
+        this.statut = statut;
+        this.messageErreur = messageErreur;
+        this.tenteeLe = tenteeLe;
     }
 
     public UUID getId() {

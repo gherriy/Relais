@@ -1,5 +1,6 @@
 package fr.gherriy.relais.api.notification;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,6 +26,7 @@ import fr.gherriy.relais.api.cleapi.AuthentificationCleApiService;
 import fr.gherriy.relais.api.cleapi.CleApiAuthentifiee;
 import fr.gherriy.relais.api.cleapi.Environnement;
 import fr.gherriy.relais.api.notification.dto.NotificationAccepteeResponse;
+import fr.gherriy.relais.api.notification.dto.NotificationResponse;
 import fr.gherriy.relais.api.securite.PointEntreeCleApi;
 import fr.gherriy.relais.api.securite.SecuriteCleApiConfig;
 import fr.gherriy.relais.api.securite.SecurityConfig;
@@ -124,6 +126,48 @@ class NotificationControllerTest {
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + CLE)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(corps)
+                .exchange();
+    }
+
+        @Test
+    void doitRenvoyerLeStatutAJourDeLaNotification() {
+        UUID id = UUID.randomUUID();
+        Instant creeLe = Instant.parse("2026-12-07T09:58:12Z");
+        Instant misAJourLe = Instant.parse("2026-12-07T09:58:14Z");
+        when(notificationService.trouver(application, id)).thenReturn(
+                new NotificationResponse(id, Canal.EMAIL, StatutNotification.ENVOYEE, creeLe, misAJourLe));
+
+        MvcTestResult resultat = lire(id.toString());
+
+        assertThat(resultat).hasStatus(HttpStatus.OK);
+        assertThat(resultat).bodyJson().extractingPath("$.id").isEqualTo(id.toString());
+        assertThat(resultat).bodyJson().extractingPath("$.canal").isEqualTo("EMAIL");
+        assertThat(resultat).bodyJson().extractingPath("$.statut").isEqualTo("ENVOYEE");
+        assertThat(resultat).bodyJson().extractingPath("$.misAJourLe").isEqualTo("2026-12-07T09:58:14Z");
+    }
+
+    @Test
+    void doitRenvoyer404QuandLaNotificationEstIntrouvable() {
+        UUID id = UUID.randomUUID();
+        when(notificationService.trouver(application, id)).thenThrow(new NotificationIntrouvableException());
+
+        MvcTestResult resultat = lire(id.toString());
+
+        assertThat(resultat).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(resultat).bodyJson().extractingPath("$.title").isEqualTo("Notification introuvable");
+    }
+
+    @Test
+    void doitRenvoyer400QuandLIdNEstPasUnUuid() {
+        MvcTestResult resultat = lire("pas-un-uuid");
+
+        assertThat(resultat).hasStatus(HttpStatus.BAD_REQUEST);
+        verifyNoInteractions(notificationService);
+    }
+
+    private MvcTestResult lire(String id) {
+        return mvc.get().uri("/v1/notifications/{id}", id)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + CLE)
                 .exchange();
     }
 }

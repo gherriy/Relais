@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -71,10 +72,18 @@ public class GestionnaireErreurs extends ResponseEntityExceptionHandler {
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         Map<String, String> erreurs = new LinkedHashMap<>();
         exception.getBindingResult().getFieldErrors()
-                .forEach(erreur -> erreurs.putIfAbsent(erreur.getField(), erreur.getDefaultMessage()));
+                .forEach(erreur -> erreurs.putIfAbsent(erreur.getField(), messageDe(erreur)));
         ProblemDetail probleme = exception.getBody();
         probleme.setDetail("Un ou plusieurs champs sont invalides");
         probleme.setProperty("erreurs", erreurs);
         return handleExceptionInternal(exception, probleme, headers, status, request);
+    }
+
+    /**
+     * Une valeur impossible à convertir (ex. statut=PERDU) produit un message Spring technique, en anglais,
+     * qui cite nos classes Java : on le remplace par un message neutre.
+     */
+    private static String messageDe(FieldError erreur) {
+        return erreur.isBindingFailure() ? "Valeur invalide" : erreur.getDefaultMessage();
     }
 }

@@ -1,6 +1,9 @@
 package fr.gherriy.relais.api.notification;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 import fr.gherriy.relais.api.cleapi.CleApi;
@@ -13,6 +16,8 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 @Entity
@@ -52,6 +57,10 @@ public class Notification {
 
     @Column(name = "mis_a_jour_le", nullable = false)
     private Instant misAJourLe;
+
+    @OneToMany(mappedBy = "notification")
+    @OrderBy("numero")
+    private List<Tentative> tentatives = new ArrayList<>();
 
     protected Notification() {
         // requis par JPA
@@ -122,5 +131,9 @@ public class Notification {
 
     public Instant getMisAJourLe() {
         return misAJourLe;
+    }
+
+    public List<Tentative> getTentatives() {
+        return Collections.unmodifiableList(tentatives);
     }
 }

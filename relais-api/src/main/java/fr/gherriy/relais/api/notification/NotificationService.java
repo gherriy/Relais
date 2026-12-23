@@ -5,23 +5,31 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import fr.gherriy.relais.api.cleapi.CleApi;
 import fr.gherriy.relais.api.cleapi.CleApiAuthentifiee;
 import fr.gherriy.relais.api.cleapi.CleApiRepository;
+import fr.gherriy.relais.api.commun.dto.PageResponse;
 import fr.gherriy.relais.api.compte.Compte;
 import fr.gherriy.relais.api.compte.CompteRepository;
 import fr.gherriy.relais.api.notification.dto.CreationNotificationRequest;
+import fr.gherriy.relais.api.notification.dto.FiltresNotifications;
 import fr.gherriy.relais.api.notification.dto.NotificationAccepteeResponse;
+import fr.gherriy.relais.api.notification.dto.NotificationDetailResponse;
 import fr.gherriy.relais.api.notification.dto.NotificationResponse;
+import fr.gherriy.relais.api.notification.dto.NotificationResumeResponse;
 
 @Service
 @Transactional(readOnly = true)
 public class NotificationService {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationService.class);
+    private static final Sort PLUS_RECENTES_D_ABORD = Sort.by(Sort.Order.desc("creeLe"), Sort.Order.desc("id"));
 
     private final NotificationRepository notificationRepository;
     private final CompteRepository compteRepository;
@@ -58,5 +66,23 @@ public class NotificationService {
         return notificationRepository.findByIdAndCompteId(id, application.compteId())
                 .map(NotificationResponse::depuis)
                 .orElseThrow(NotificationIntrouvableException::new);
+    }
+
+    /** Détail d'un envoi pour le tableau de bord, chargé en une seule requête avec ses tentatives. */
+    public NotificationDetailResponse detail(UUID compteId, UUID id) {
+        return notificationRepository.findDetailByIdAndCompteId(id, compteId)
+                .map(NotificationDetailResponse::depuis)
+                .orElseThrow(NotificationIntrouvableException::new);
+    }
+
+    /** Liste paginée des envois du compte, filtrée par statut, canal et destinataire. */
+    public PageResponse<NotificationResumeResponse> lister(UUID compteId, FiltresNotifications filtres,
+            Pageable pageable) {
+        // Le tri est imposé (plus récentes d'abord) : un tri demandé par le client est ignoré.
+        Pageable plusRecentesDAbord = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+                PLUS_RECENTES_D_ABORD);
+        return PageResponse.depuis(notificationRepository.findAll(
+                NotificationSpecifications.correspondant(compteId, filtres), plusRecentesDAbord),
+                NotificationResumeResponse::depuis);
     }
 }

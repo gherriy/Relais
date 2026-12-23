@@ -4,8 +4,20 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
-public interface NotificationRepository extends JpaRepository<Notification, UUID> {
+public interface NotificationRepository extends JpaRepository<Notification, UUID>,
+        JpaSpecificationExecutor<Notification> {
 
     Optional<Notification> findByIdAndCompteId(UUID id, UUID compteId);
+
+    /** Le détail d'un envoi : la notification et ses tentatives, en une seule requête SQL. */
+    @Query("""
+            select n from Notification n
+            left join fetch n.tentatives
+            where n.id = :id and n.compte.id = :compteId
+            """)
+    Optional<Notification> findDetailByIdAndCompteId(@Param("id") UUID id, @Param("compteId") UUID compteId);
 }

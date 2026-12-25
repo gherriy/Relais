@@ -1,0 +1,50 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.principal {
+  flex: 1 1 480px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.lien-logo {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--rl-encre);
+}
+
+.contenu {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.panneau {
+  flex: 1 1 480px;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: 12px;
+  padding: 48px;
+  border-radius: 24px;
+  background: var(--rl-encre);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.panneau-contenu {
+  max-width: 460px;
+  animation-delay: 120ms;
+}

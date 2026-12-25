@@ -1,0 +1,30 @@
+.accroche {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.explication {
+  margin: 14px 0 32px;
+  color: #b5b5b3;
+  font-size: 15px;
+}
+
+.exemple {
+  margin: 0;
+  padding: 20px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: 'Geist Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #ededeb;
+  overflow-x: auto;
+}
+
+.code-statut {
+  color: #7fa3f5;
+}

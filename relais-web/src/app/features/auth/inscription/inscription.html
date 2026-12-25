@@ -1,0 +1,134 @@
+<app-mise-en-page-auth>
+  @if (cleApi(); as cle) {
+    <div class="rl-formulaire compte-cree" role="status">
+      <span class="pastille-succes" aria-hidden="true">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      </span>
+      <div>
+        <h1 class="rl-titre">Compte créé</h1>
+        <p class="rl-sous-titre">
+          Voici votre clé de test. Copiez-la maintenant : elle ne sera plus affichée.
+        </p>
+      </div>
+      <div class="cle">
+        <code class="valeur-cle">{{ cle }}</code>
+        <button type="button" class="rl-bouton rl-bouton-clair" (click)="copier(cle)">
+          {{ copie() === 'copiee' ? 'Copiée' : 'Copier' }}
+        </button>
+      </div>
+      <p class="rl-aide" aria-live="polite">
+        @switch (copie()) {
+          @case ('copiee') {
+            La clé est dans le presse-papiers.
+          }
+          @case ('impossible') {
+            Copie impossible : sélectionnez la clé et copiez-la à la main.
+          }
+        }
+      </p>
+      <a routerLink="/envois" class="rl-bouton rl-bouton-noir">Aller au tableau de bord</a>
+    </div>
+  } @else {
+    <form class="rl-formulaire" [formGroup]="formulaire" (ngSubmit)="creerCompte()" novalidate>
+      <div>
+        <h1 class="rl-titre">Créer un compte</h1>
+        <p class="rl-sous-titre">Gratuit. Votre première clé d'API arrive juste après.</p>
+      </div>
+
+      @if (erreurGenerale(); as message) {
+        <p class="rl-alerte" role="alert">{{ message }}</p>
+      }
+
+      <div class="rl-champ">
+        <label for="inscription-nom-projet">Nom du projet</label>
+        <input
+          id="inscription-nom-projet"
+          class="rl-saisie"
+          type="text"
+          autocomplete="organization"
+          formControlName="nomProjet"
+          [attr.aria-invalid]="erreur('nomProjet') ? true : null"
+          [attr.aria-describedby]="erreur('nomProjet') ? 'inscription-nom-projet-erreur' : null"
+        />
+        @if (erreur('nomProjet'); as message) {
+          <p class="rl-erreur" id="inscription-nom-projet-erreur">{{ message }}</p>
+        }
+      </div>
+
+      <div class="rl-champ">
+        <label for="inscription-email">Email</label>
+        <input
+          id="inscription-email"
+          class="rl-saisie"
+          type="email"
+          autocomplete="email"
+          formControlName="email"
+          [attr.aria-invalid]="erreur('email') ? true : null"
+          [attr.aria-describedby]="erreur('email') ? 'inscription-email-erreur' : null"
+        />
+        @if (erreur('email'); as message) {
+          <p class="rl-erreur" id="inscription-email-erreur">{{ message }}</p>
+        }
+      </div>
+
+      <div class="rl-champ">
+        <label for="inscription-mot-de-passe">Mot de passe</label>
+        <input
+          id="inscription-mot-de-passe"
+          class="rl-saisie"
+          type="password"
+          autocomplete="new-password"
+          formControlName="motDePasse"
+          [attr.aria-invalid]="erreur('motDePasse') ? true : null"
+          aria-describedby="inscription-mot-de-passe-aide"
+        />
+        @if (erreur('motDePasse'); as message) {
+          <p class="rl-erreur" id="inscription-mot-de-passe-aide">{{ message }}</p>
+        } @else {
+          <p
+            class="rl-aide"
+            id="inscription-mot-de-passe-aide"
+            [class.rl-valide]="motDePasseAssezLong()"
+          >
+            {{ longueurMin }} caractères minimum
+          </p>
+        }
+      </div>
+
+      <button type="submit" class="rl-bouton rl-bouton-noir" [disabled]="envoiEnCours()">
+        {{ envoiEnCours() ? 'Création…' : 'Créer mon compte' }}
+      </button>
+
+      <p class="rl-lien-bas">Déjà un compte ? <a routerLink="/connexion">Se connecter</a></p>
+    </form>
+  }
+
+  <div panneau>
+    <p class="accroche">Votre premier email envoyé en trois étapes.</p>
+    <ol class="etapes">
+      <li>
+        <span class="numero">1</span>
+        <span><strong>Créez votre compte</strong>Vous recevez une clé de test.</span>
+      </li>
+      <li>
+        <span class="numero">2</span>
+        <span><strong>Appelez l'API</strong>Un seul appel POST /v1/notifications.</span>
+      </li>
+      <li>
+        <span class="numero">3</span>
+        <span><strong>Suivez l'envoi</strong>Relais réessaie et garde chaque tentative.</span>
+      </li>
+    </ol>
+  </div>
+</app-mise-en-page-auth>

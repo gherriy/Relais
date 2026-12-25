@@ -1,0 +1,99 @@
+.cadre {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.barre {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 20px 16px;
+  border-right: 1px solid #ececea;
+  background: #ffffff;
+}
+
+.marque {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 8px 20px;
+  border-bottom: 1px solid #ececea;
+  color: var(--rl-encre);
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lien-navigation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #5c5c5a;
+  font:
+    500 14px Geist,
+    system-ui,
+    sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 180ms,
+    color 180ms;
+
+  &:hover,
+  &.actif {
+    background: #f1f1ef;
+    color: var(--rl-encre);
+  }
+}
+
+.deconnexion {
+  margin-top: auto;
+}
+
+.contenu {
+  box-sizing: border-box;
+  padding: 32px 40px 56px;
+}
+
+// Sur mobile, la barre latérale devient une barre en haut de l'écran.
+@media (max-width: 800px) {
+  .cadre {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .barre {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-right: 0;
+    border-bottom: 1px solid #ececea;
+  }
+
+  .marque {
+    padding: 0 8px;
+    border-bottom: 0;
+  }
+
+  .navigation {
+    flex-direction: row;
+  }
+
+  .deconnexion {
+    margin: 0 0 0 auto;
+  }
+
+  .contenu {
+    padding: 24px 16px 40px;
+  }
+}

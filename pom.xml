@@ -20,6 +20,7 @@
 	<modules>
 		<module>relais-api</module>
 		<module>relais-envoi</module>
+		<module>relais-e2e</module>
 	</modules>
 
 	<properties>

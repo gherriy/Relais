@@ -92,6 +92,7 @@ describe('EnvoisPage', () => {
     expect(lignes[1].textContent).toContain('Échec');
     expect(lignes[1].textContent).toContain('karim@exemple.fr');
     expect(ecran.querySelector('.pied')?.textContent).toContain('1 à 2 sur 2 envois');
+    expect(lignes[1].querySelector('a')?.getAttribute('href')).toBe('/envois/2');
   });
 
   it('doit demander les chiffres depuis minuit, heure locale', () => {

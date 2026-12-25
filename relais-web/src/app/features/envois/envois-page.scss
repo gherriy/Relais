@@ -200,6 +200,20 @@ tbody tr {
 .destinataire {
   font-weight: 500;
   overflow-wrap: anywhere;
+
+  // Le padding vertical agrandit la zone cliquable jusqu'à 44 px.
+  a {
+    display: inline-block;
+    padding-block: 12px;
+    margin-block: -12px;
+    color: var(--rl-encre);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
 }
 
 .doux {

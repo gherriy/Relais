@@ -2,7 +2,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import { FiltresEnvois, NotificationResume, Page, Statistiques } from './notification.model';
+import {
+  FiltresEnvois,
+  NotificationDetail,
+  NotificationResume,
+  Page,
+  Statistiques,
+} from './notification.model';
 
 /** Nombre d'envois par page, comme la taille par défaut de l'API. */
 export const TAILLE_PAGE = 20;
@@ -26,6 +32,11 @@ export class NotificationService {
       params = params.set('destinataire', destinataire);
     }
     return this.http.get<Page<NotificationResume>>('/dashboard/notifications', { params });
+  }
+
+  /** Détail d'un envoi du compte : une réponse 404 si l'envoi n'existe pas ou appartient à un autre compte. */
+  detail(id: string): Observable<NotificationDetail> {
+    return this.http.get<NotificationDetail>(`/dashboard/notifications/${encodeURIComponent(id)}`);
   }
 
   /** Chiffres des envois créés depuis l'instant donné. */

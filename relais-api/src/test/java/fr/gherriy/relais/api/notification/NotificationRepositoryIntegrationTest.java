@@ -1,6 +1,7 @@
 package fr.gherriy.relais.api.notification;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 
@@ -128,6 +129,32 @@ class NotificationRepositoryIntegrationTest {
 
         assertThat(page.getContent()).hasSize(2);
         assertThat(statistiques.getPrepareStatementCount()).isEqualTo(1);
+    }
+
+    @Test
+    void doitCompterParStatutSeulementLesEnvoisDuCompte() {
+        CleApi cle = enregistrerCle();
+        enregistrerNotification(cle, "a@exemple.fr", true);
+        enregistrerNotification(cle, "b@exemple.fr", true);
+        enregistrerNotification(cle, "c@exemple.fr", false);
+        enregistrerNotification(enregistrerCle(), "d@exemple.fr", true); // autre compte
+        viderLeCache();
+
+        List<NombreParStatut> nombres = notificationRepository.compterParStatut(cle.getCompte().getId(),
+                Instant.now().minus(1, ChronoUnit.HOURS));
+
+        assertThat(nombres).containsExactlyInAnyOrder(new NombreParStatut(StatutNotification.ENVOYEE, 2),
+                new NombreParStatut(StatutNotification.EN_ATTENTE, 1));
+    }
+
+    @Test
+    void neDoitPasCompterLesEnvoisCreesAvantLaDateDeDepart() {
+        CleApi cle = enregistrerCle();
+        enregistrerNotification(cle, "a@exemple.fr", true);
+        viderLeCache();
+
+        assertThat(notificationRepository.compterParStatut(cle.getCompte().getId(),
+                Instant.now().plus(1, ChronoUnit.HOURS))).isEmpty();
     }
 
     /** Enregistre un compte, une clé, une notification et ses tentatives, puis vide le cache d'Hibernate. */

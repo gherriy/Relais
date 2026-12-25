@@ -1,5 +1,6 @@
 package fr.gherriy.relais.api.notification;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -34,6 +35,7 @@ import fr.gherriy.relais.api.notification.dto.FiltresNotifications;
 import fr.gherriy.relais.api.notification.dto.NotificationDetailResponse;
 import fr.gherriy.relais.api.notification.dto.NotificationResponse;
 import fr.gherriy.relais.api.notification.dto.NotificationResumeResponse;
+import fr.gherriy.relais.api.notification.dto.StatistiquesResponse;
 
 /** Lecture d'une notification. Séparé de NotificationServiceTest, dont le @BeforeEach prépare la création. */
 @ExtendWith(MockitoExtension.class)
@@ -124,5 +126,16 @@ class NotificationServiceLectureTest {
                 .isEqualTo(Sort.by(Sort.Order.desc("creeLe"), Sort.Order.desc("id")));
         assertThat(page.contenu()).extracting(NotificationResumeResponse::id).containsExactly(notification.getId());
         assertThat(page.totalElements()).isEqualTo(1);
+    }
+
+    @Test
+    void doitCompterLesEnvoisParStatutEtMettreZeroPourUnStatutAbsent() {
+        Instant minuit = Instant.parse("2026-12-24T23:00:00Z");
+        when(notificationRepository.compterParStatut(compte.getId(), minuit)).thenReturn(List.of(
+                new NombreParStatut(StatutNotification.ENVOYEE, 12), new NombreParStatut(StatutNotification.ECHEC, 2)));
+
+        StatistiquesResponse statistiques = service.statistiques(compte.getId(), minuit);
+
+        assertThat(statistiques).isEqualTo(new StatistiquesResponse(12, 0, 2));
     }
 }

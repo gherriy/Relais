@@ -1,5 +1,6 @@
 package fr.gherriy.relais.api.notification;
 
+import java.time.Instant;
 import java.util.UUID;
 
 import org.slf4j.Logger;
@@ -23,6 +24,7 @@ import fr.gherriy.relais.api.notification.dto.NotificationAccepteeResponse;
 import fr.gherriy.relais.api.notification.dto.NotificationDetailResponse;
 import fr.gherriy.relais.api.notification.dto.NotificationResponse;
 import fr.gherriy.relais.api.notification.dto.NotificationResumeResponse;
+import fr.gherriy.relais.api.notification.dto.StatistiquesResponse;
 
 @Service
 @Transactional(readOnly = true)
@@ -84,5 +86,10 @@ public class NotificationService {
         return PageResponse.depuis(notificationRepository.findAll(
                 NotificationSpecifications.correspondant(compteId, filtres), plusRecentesDAbord),
                 NotificationResumeResponse::depuis);
+    }
+
+    /** Chiffres des envois du compte créés depuis l'instant donné (minuit, heure locale du navigateur). */
+    public StatistiquesResponse statistiques(UUID compteId, Instant depuis) {
+        return StatistiquesResponse.depuis(notificationRepository.compterParStatut(compteId, depuis));
     }
 }

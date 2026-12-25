@@ -1,0 +1,38 @@
+<div class="cadre">
+  <aside class="barre">
+    <a routerLink="/envois" class="marque" aria-label="Relais, retour aux envois"><app-logo /></a>
+
+    <nav aria-label="Navigation principale" class="navigation">
+      <a
+        routerLink="/envois"
+        routerLinkActive="actif"
+        ariaCurrentWhenActive="page"
+        class="lien-navigation"
+      >
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m22 2-7 20-4-9-9-4z" />
+          <path d="M22 2 11 13" />
+        </svg>
+        Envois
+      </a>
+    </nav>
+
+    <button type="button" class="lien-navigation deconnexion" (click)="seDeconnecter()">
+      Se déconnecter
+    </button>
+  </aside>
+
+  <main class="contenu">
+    <ng-content />
+  </main>
+</div>

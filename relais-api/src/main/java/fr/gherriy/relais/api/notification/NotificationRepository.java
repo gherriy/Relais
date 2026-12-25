@@ -1,5 +1,7 @@
 package fr.gherriy.relais.api.notification;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -20,4 +22,13 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
             where n.id = :id and n.compte.id = :compteId
             """)
     Optional<Notification> findDetailByIdAndCompteId(@Param("id") UUID id, @Param("compteId") UUID compteId);
+
+    /** Nombre d'envois du compte par statut depuis un instant donné, calculé par la base en une requête. */
+    @Query("""
+            select new fr.gherriy.relais.api.notification.NombreParStatut(n.statut, count(n))
+            from Notification n
+            where n.compte.id = :compteId and n.creeLe >= :depuis
+            group by n.statut
+            """)
+    List<NombreParStatut> compterParStatut(@Param("compteId") UUID compteId, @Param("depuis") Instant depuis);
 }

@@ -26,6 +26,7 @@ import fr.gherriy.relais.api.commun.dto.PageResponse;
 import fr.gherriy.relais.api.notification.dto.FiltresNotifications;
 import fr.gherriy.relais.api.notification.dto.NotificationDetailResponse;
 import fr.gherriy.relais.api.notification.dto.NotificationResumeResponse;
+import fr.gherriy.relais.api.notification.dto.StatistiquesResponse;
 import fr.gherriy.relais.api.notification.dto.TentativeResponse;
 import fr.gherriy.relais.api.securite.SecurityConfig;
 
@@ -110,6 +111,44 @@ class NotificationDashboardControllerTest {
     @Test
     void doitRefuserLaListeSansJeton() {
         assertThat(mvc.get().uri("/dashboard/notifications")).hasStatus(HttpStatus.UNAUTHORIZED);
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    void doitRenvoyerLesChiffresDepuisLInstantDemande() {
+        Instant minuit = Instant.parse("2026-12-24T23:00:00Z");
+        when(notificationService.statistiques(compteId, minuit)).thenReturn(new StatistiquesResponse(12, 3, 2));
+
+        MvcTestResult resultat = mvc.get().uri("/dashboard/notifications/statistiques?depuis=2026-12-24T23:00:00Z")
+                .with(connecte()).exchange();
+
+        assertThat(resultat).hasStatus(HttpStatus.OK);
+        assertThat(resultat).bodyJson().extractingPath("$.envoyees").isEqualTo(12);
+        assertThat(resultat).bodyJson().extractingPath("$.enAttente").isEqualTo(3);
+        assertThat(resultat).bodyJson().extractingPath("$.enEchec").isEqualTo(2);
+    }
+
+    @Test
+    void doitRefuserLesChiffresSansDateDeDepart() {
+        MvcTestResult resultat = mvc.get().uri("/dashboard/notifications/statistiques").with(connecte()).exchange();
+
+        assertThat(resultat).hasStatus(HttpStatus.BAD_REQUEST);
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    void doitRefuserUneDateDeDepartInvalide() {
+        MvcTestResult resultat = mvc.get().uri("/dashboard/notifications/statistiques?depuis=hier")
+                .with(connecte()).exchange();
+
+        assertThat(resultat).hasStatus(HttpStatus.BAD_REQUEST);
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    void doitRefuserLesChiffresSansJeton() {
+        assertThat(mvc.get().uri("/dashboard/notifications/statistiques?depuis=2026-12-24T23:00:00Z"))
+                .hasStatus(HttpStatus.UNAUTHORIZED);
         verifyNoInteractions(notificationService);
     }
 

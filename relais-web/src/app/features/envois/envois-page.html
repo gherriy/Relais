@@ -1,0 +1,172 @@
+<app-mise-en-page-tableau>
+  <div class="page">
+    <header class="entete rl-apparition">
+      <h1 class="rl-titre">Envois</h1>
+      <p class="rl-sous-titre">
+        Chaque notification envoyée par vos applications, avec son statut.
+      </p>
+    </header>
+
+    <section class="chiffres rl-apparition" aria-labelledby="titre-chiffres">
+      <h2 id="titre-chiffres" class="rl-masque">Aujourd'hui</h2>
+      <!-- value() lève une erreur si le chargement a échoué : on vérifie d'abord hasValue(). -->
+      @let chiffres = statistiques.hasValue() ? statistiques.value() : undefined;
+      <div class="chiffre">
+        <p class="libelle-chiffre">Envoyés aujourd'hui</p>
+        <p class="valeur-chiffre">{{ chiffres ? formaterNombre(chiffres.envoyees) : '–' }}</p>
+      </div>
+      <div class="chiffre">
+        <p class="libelle-chiffre">En attente</p>
+        <p class="valeur-chiffre">{{ chiffres ? formaterNombre(chiffres.enAttente) : '–' }}</p>
+      </div>
+      <div class="chiffre">
+        <p class="libelle-chiffre">En échec</p>
+        <p class="valeur-chiffre">{{ chiffres ? formaterNombre(chiffres.enEchec) : '–' }}</p>
+      </div>
+      @if (statistiques.error()) {
+        <p class="erreur-chiffres" role="alert">
+          Chiffres indisponibles.
+          <button type="button" class="lien-action" (click)="statistiques.reload()">
+            Réessayer
+          </button>
+        </p>
+      }
+    </section>
+
+    <section class="liste rl-apparition" aria-labelledby="titre-liste">
+      <h2 id="titre-liste" class="rl-masque">Liste des envois</h2>
+
+      <div class="filtres">
+        <label class="recherche">
+          <svg
+            aria-hidden="true"
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <span class="rl-masque">Rechercher un destinataire</span>
+          <input
+            type="search"
+            placeholder="Rechercher un destinataire"
+            maxlength="320"
+            [value]="recherche()"
+            (input)="recherche.set($any($event.target).value)"
+          />
+        </label>
+
+        <div role="group" aria-label="Filtrer par statut" class="segments">
+          @for (filtre of filtresStatut; track filtre.libelle) {
+            <button
+              type="button"
+              class="segment"
+              [attr.aria-pressed]="statut() === filtre.valeur"
+              (click)="statut.set(filtre.valeur)"
+            >
+              {{ filtre.libelle }}
+            </button>
+          }
+        </div>
+
+        <label class="canal">
+          Canal
+          <select [value]="canal() ?? ''" (change)="changerCanal($any($event.target).value)">
+            <option value="">Tous</option>
+            <option value="EMAIL">Email</option>
+          </select>
+        </label>
+      </div>
+
+      @if (envois.error()) {
+        <div class="etat" role="alert">
+          <p class="titre-etat">Impossible de charger les envois.</p>
+          <p class="texte-etat">Vérifiez votre connexion, puis réessayez.</p>
+          <button type="button" class="rl-bouton rl-bouton-clair" (click)="envois.reload()">
+            Réessayer
+          </button>
+        </div>
+      } @else if (envois.isLoading()) {
+        <div class="chargement" aria-busy="true">
+          <span class="rl-masque" role="status">Chargement des envois…</span>
+          @for (ligne of lignesChargement; track ligne) {
+            <div class="ligne-chargement" aria-hidden="true"></div>
+          }
+        </div>
+      } @else if (envois.hasValue()) {
+        @let resultat = envois.value();
+        @if (resultat.contenu.length === 0) {
+          <div class="etat">
+            @if (filtreActif()) {
+              <p class="titre-etat">Aucun envoi ne correspond à ces filtres.</p>
+              <p class="texte-etat">Essayez un autre statut ou une autre recherche.</p>
+              <button type="button" class="rl-bouton rl-bouton-clair" (click)="effacerLesFiltres()">
+                Effacer les filtres
+              </button>
+            } @else {
+              <p class="titre-etat">Aucun envoi pour l'instant.</p>
+              <p class="texte-etat">
+                Vos notifications apparaîtront ici dès votre premier appel à
+                <code>POST /v1/notifications</code>.
+              </p>
+            }
+          </div>
+        } @else {
+          <div class="tableau-defilant">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Statut</th>
+                  <th scope="col">Destinataire</th>
+                  <th scope="col">Canal</th>
+                  <th scope="col">Sujet</th>
+                  <th scope="col" class="a-droite">Créé</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (envoi of resultat.contenu; track envoi.id) {
+                  <tr>
+                    <td><app-statut-badge [statut]="envoi.statut" /></td>
+                    <td class="destinataire">{{ envoi.destinataire }}</td>
+                    <td class="doux">{{ libellesCanal[envoi.canal] }}</td>
+                    <td class="doux">{{ envoi.sujet }}</td>
+                    <td class="doux a-droite">
+                      <time [attr.datetime]="envoi.creeLe">{{ formaterDate(envoi.creeLe) }}</time>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+
+      <div class="pied">
+        <span aria-live="polite">{{ resumePage() }}</span>
+        <div class="pagination">
+          <button
+            type="button"
+            class="rl-bouton rl-bouton-clair bouton-page"
+            [disabled]="!pagePrecedentePossible() || envois.isLoading()"
+            (click)="page.set(page() - 1)"
+          >
+            Précédent
+          </button>
+          <button
+            type="button"
+            class="rl-bouton rl-bouton-clair bouton-page"
+            [disabled]="!pageSuivantePossible() || envois.isLoading()"
+            (click)="page.set(page() + 1)"
+          >
+            Suivant
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</app-mise-en-page-tableau>

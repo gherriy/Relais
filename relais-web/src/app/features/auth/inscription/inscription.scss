@@ -1,0 +1,72 @@
+.compte-cree {
+  max-width: 420px;
+}
+
+.pastille-succes {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #eaf6ef;
+  color: var(--rl-succes);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.valeur-cle {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 13px 14px;
+  border-radius: var(--rl-rayon);
+  background: #ffffff;
+  border: 1px solid var(--rl-bordure);
+  font-family: 'Geist Mono', monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.accroche {
+  margin: 0 0 28px;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.etapes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+
+    &:last-child {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+  }
+
+  span:not(.numero) {
+    color: #b5b5b3;
+  }
+
+  strong {
+    display: block;
+    font-weight: 500;
+    color: #ffffff;
+  }
+}
+
+.numero {
+  font-family: 'Geist Mono', monospace;
+  color: #7fa3f5;
+}

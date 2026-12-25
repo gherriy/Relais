@@ -1,0 +1,14 @@
+<div class="page">
+  <main class="principal">
+    <a routerLink="/connexion" class="lien-logo"><app-logo /></a>
+    <div class="contenu rl-apparition">
+      <ng-content />
+    </div>
+  </main>
+
+  <aside class="panneau">
+    <div class="rl-apparition panneau-contenu">
+      <ng-content select="[panneau]" />
+    </div>
+  </aside>
+</div>

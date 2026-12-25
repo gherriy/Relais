@@ -1,0 +1,69 @@
+<app-mise-en-page-auth>
+  <form class="rl-formulaire" [formGroup]="formulaire" (ngSubmit)="seConnecter()" novalidate>
+    <div>
+      <h1 class="rl-titre">Connexion</h1>
+      <p class="rl-sous-titre">Retrouvez vos envois et vos clés d'API.</p>
+    </div>
+
+    @if (erreurGenerale(); as message) {
+      <p class="rl-alerte" role="alert">{{ message }}</p>
+    }
+
+    <div class="rl-champ">
+      <label for="connexion-email">Email</label>
+      <input
+        id="connexion-email"
+        class="rl-saisie"
+        type="email"
+        autocomplete="email"
+        formControlName="email"
+        [attr.aria-invalid]="erreur('email') ? true : null"
+        [attr.aria-describedby]="erreur('email') ? 'connexion-email-erreur' : null"
+      />
+      @if (erreur('email'); as message) {
+        <p class="rl-erreur" id="connexion-email-erreur">{{ message }}</p>
+      }
+    </div>
+
+    <div class="rl-champ">
+      <label for="connexion-mot-de-passe">Mot de passe</label>
+      <input
+        id="connexion-mot-de-passe"
+        class="rl-saisie"
+        type="password"
+        autocomplete="current-password"
+        formControlName="motDePasse"
+        [attr.aria-invalid]="erreur('motDePasse') ? true : null"
+        [attr.aria-describedby]="erreur('motDePasse') ? 'connexion-mot-de-passe-erreur' : null"
+      />
+      @if (erreur('motDePasse'); as message) {
+        <p class="rl-erreur" id="connexion-mot-de-passe-erreur">{{ message }}</p>
+      }
+    </div>
+
+    <button type="submit" class="rl-bouton rl-bouton-noir" [disabled]="envoiEnCours()">
+      {{ envoiEnCours() ? 'Connexion…' : 'Se connecter' }}
+    </button>
+
+    <p class="rl-lien-bas">
+      Pas encore de compte ? <a routerLink="/inscription">Créer un compte</a>
+    </p>
+  </form>
+
+  <div panneau>
+    <p class="accroche">Un appel d'API. L'email part, même si le fournisseur tombe.</p>
+    <p class="explication">
+      Relais met chaque message en file, réessaie trois fois et garde l'historique de chaque
+      tentative.
+    </p>
+    <pre class="exemple">POST /v1/notifications
+{{ '{' }}
+  "canal": "EMAIL",
+  "destinataire": "lea@exemple.fr",
+  "sujet": "Bienvenue",
+  "contenu": "Merci pour votre inscription."
+{{ '}' }}
+
+<span class="code-statut">202</span>  {{ '{' }} "id": "3f6c1a9e-…", "statut": "EN_ATTENTE" {{ '}' }}</pre>
+  </div>
+</app-mise-en-page-auth>

@@ -1,3 +1,25 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+import { authGuard } from './features/auth/auth.guard';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'envois' },
+  {
+    path: 'connexion',
+    title: 'Connexion · Relais',
+    loadComponent: () => import('./features/auth/connexion/connexion').then((m) => m.Connexion),
+  },
+  {
+    path: 'inscription',
+    title: 'Créer un compte · Relais',
+    loadComponent: () =>
+      import('./features/auth/inscription/inscription').then((m) => m.Inscription),
+  },
+  {
+    path: 'envois',
+    title: 'Envois · Relais',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/envois/envois-page').then((m) => m.EnvoisPage),
+  },
+  { path: '**', redirectTo: 'envois' },
+];

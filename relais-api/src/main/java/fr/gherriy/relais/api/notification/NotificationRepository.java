@@ -15,9 +15,10 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
 
     Optional<Notification> findByIdAndCompteId(UUID id, UUID compteId);
 
-    /** Le détail d'un envoi : la notification et ses tentatives, en une seule requête SQL. */
+    /** Le détail d'un envoi : la notification, sa clé d'API et ses tentatives, en une seule requête SQL. */
     @Query("""
             select n from Notification n
+            join fetch n.cleApi
             left join fetch n.tentatives
             where n.id = :id and n.compte.id = :compteId
             """)

@@ -40,6 +40,12 @@ describe('NotificationService', () => {
     requete.flush({ contenu: [], page: 2, taille: 20, totalElements: 0, totalPages: 0 });
   });
 
+  it('doit demander le détail d’un envoi par son identifiant', () => {
+    service.detail('0b9e4f3c-2a51-4d1e-9a77-5c1f0e2d8a10').subscribe();
+
+    http.expectOne('/dashboard/notifications/0b9e4f3c-2a51-4d1e-9a77-5c1f0e2d8a10').flush({});
+  });
+
   it('doit demander les chiffres depuis l’instant donné au format ISO', () => {
     service.statistiques(new Date('2026-12-24T23:00:00Z')).subscribe();
 

@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import fr.gherriy.relais.api.commun.dto.PageResponse;
+import fr.gherriy.relais.api.notification.dto.CleUtiliseeResponse;
 import fr.gherriy.relais.api.notification.dto.FiltresNotifications;
 import fr.gherriy.relais.api.notification.dto.NotificationDetailResponse;
 import fr.gherriy.relais.api.notification.dto.NotificationResumeResponse;
@@ -46,11 +47,12 @@ class NotificationDashboardControllerTest {
     private NotificationService notificationService;
 
     @Test
-    void doitRenvoyerLeDetailAvecLHistoriqueDesTentatives() {
+    void doitRenvoyerLeDetailAvecLaCleLeContenuEtLHistoriqueDesTentatives() {
         UUID id = UUID.randomUUID();
         Instant maintenant = Instant.parse("2026-12-12T10:00:00Z");
         when(notificationService.detail(compteId, id)).thenReturn(new NotificationDetailResponse(id, Canal.EMAIL,
-                "client@exemple.fr", "Bienvenue", StatutNotification.ENVOYEE, maintenant, maintenant, List.of(
+                "client@exemple.fr", "Bienvenue", "Merci pour votre inscription.", StatutNotification.ENVOYEE,
+                maintenant, maintenant, new CleUtiliseeResponse("Site web", "rl_test_abcdef"), List.of(
                         new TentativeResponse(1, StatutTentative.ECHEC, "MailSendException", maintenant),
                         new TentativeResponse(2, StatutTentative.SUCCES, null, maintenant))));
 
@@ -59,6 +61,10 @@ class NotificationDashboardControllerTest {
         assertThat(resultat).hasStatus(HttpStatus.OK);
         assertThat(resultat).bodyJson().extractingPath("$.statut").isEqualTo("ENVOYEE");
         assertThat(resultat).bodyJson().extractingPath("$.destinataire").isEqualTo("client@exemple.fr");
+        assertThat(resultat).bodyJson().extractingPath("$.contenu").isEqualTo("Merci pour votre inscription.");
+        assertThat(resultat).bodyJson().extractingPath("$.cle.nom").isEqualTo("Site web");
+        assertThat(resultat).bodyJson().extractingPath("$.cle.prefixe").isEqualTo("rl_test_abcdef");
+        assertThat(resultat).bodyJson().doesNotHavePath("$.cle.hash");
         assertThat(resultat).bodyJson().extractingPath("$.tentatives[0].numero").isEqualTo(1);
         assertThat(resultat).bodyJson().extractingPath("$.tentatives[0].erreur").isEqualTo("MailSendException");
         assertThat(resultat).bodyJson().extractingPath("$.tentatives[1].statut").isEqualTo("SUCCES");

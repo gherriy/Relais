@@ -14,6 +14,30 @@ export interface NotificationResume {
   misAJourLe: string;
 }
 
+export type StatutTentative = 'SUCCES' | 'ECHEC';
+
+/** Une tentative d'envoi (TentativeResponse). */
+export interface Tentative {
+  numero: number;
+  statut: StatutTentative;
+  erreur: string | null;
+  tenteeLe: string;
+}
+
+/** Détail d'un envoi (NotificationDetailResponse). */
+export interface NotificationDetail {
+  id: string;
+  canal: Canal;
+  destinataire: string;
+  sujet: string;
+  contenu: string;
+  statut: StatutNotification;
+  creeLe: string;
+  misAJourLe: string;
+  cle: { nom: string; prefixe: string };
+  tentatives: Tentative[];
+}
+
 /** Page de résultats (PageResponse). */
 export interface Page<T> {
   contenu: T[];

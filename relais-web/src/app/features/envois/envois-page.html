@@ -132,7 +132,9 @@
                 @for (envoi of resultat.contenu; track envoi.id) {
                   <tr>
                     <td><app-statut-badge [statut]="envoi.statut" /></td>
-                    <td class="destinataire">{{ envoi.destinataire }}</td>
+                    <td class="destinataire">
+                      <a [routerLink]="['/envois', envoi.id]">{{ envoi.destinataire }}</a>
+                    </td>
                     <td class="doux">{{ libellesCanal[envoi.canal] }}</td>
                     <td class="doux">{{ envoi.sujet }}</td>
                     <td class="doux a-droite">

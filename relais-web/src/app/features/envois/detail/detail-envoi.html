@@ -1,0 +1,170 @@
+<app-mise-en-page-tableau>
+  <div class="page">
+    <a routerLink="/envois" class="retour">
+      <svg
+        aria-hidden="true"
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+      Envois
+    </a>
+
+    @if (introuvable()) {
+      <div class="carte etat" role="alert">
+        <h1 class="titre-etat">Envoi introuvable</h1>
+        <p class="texte-etat">Cet envoi n'existe pas ou n'appartient pas à votre compte.</p>
+        <a routerLink="/envois" class="rl-bouton rl-bouton-clair">Retour aux envois</a>
+      </div>
+    } @else if (envoi.error()) {
+      <div class="carte etat" role="alert">
+        <h1 class="titre-etat">Impossible de charger cet envoi.</h1>
+        <p class="texte-etat">Vérifiez votre connexion, puis réessayez.</p>
+        <button type="button" class="rl-bouton rl-bouton-clair" (click)="envoi.reload()">
+          Réessayer
+        </button>
+      </div>
+    } @else if (envoi.isLoading()) {
+      <div class="chargement" aria-busy="true">
+        <span class="rl-masque" role="status">Chargement de l'envoi…</span>
+        <div class="bloc-chargement titre" aria-hidden="true"></div>
+        <div class="bloc-chargement" aria-hidden="true"></div>
+        <div class="bloc-chargement" aria-hidden="true"></div>
+      </div>
+    } @else if (envoi.hasValue()) {
+      @let detail = envoi.value();
+      <header class="entete rl-apparition">
+        <div class="titre-et-statut">
+          <h1 class="rl-titre destinataire">{{ detail.destinataire }}</h1>
+          <app-statut-badge [statut]="detail.statut" />
+        </div>
+        <p class="rl-sous-titre">
+          {{ libellesCanal[detail.canal] }} · « {{ detail.sujet }} » · demandé le
+          {{ formaterDate(detail.creeLe) }}
+        </p>
+      </header>
+
+      <div class="colonnes">
+        <section class="carte tentatives rl-apparition" aria-labelledby="titre-tentatives">
+          <h2 id="titre-tentatives" class="titre-carte">Tentatives</h2>
+          <ol class="chronologie">
+            <li class="etape">
+              <span class="point point-recu" aria-hidden="true"></span>
+              <div>
+                <p class="nom-etape">Demande reçue par l'API</p>
+                <p class="info-etape">
+                  <time [attr.datetime]="detail.creeLe">{{ formaterDate(detail.creeLe) }}</time>
+                  · mise en file dans Kafka
+                </p>
+              </div>
+            </li>
+            @for (tentative of detail.tentatives; track tentative.numero) {
+              <li class="etape">
+                <span
+                  class="point"
+                  [class.point-succes]="tentative.statut === 'SUCCES'"
+                  [class.point-echec]="tentative.statut === 'ECHEC'"
+                  aria-hidden="true"
+                ></span>
+                <div>
+                  <p class="nom-etape">
+                    Tentative {{ tentative.numero }}
+                    {{ tentative.statut === 'SUCCES' ? 'réussie' : 'échouée' }}
+                  </p>
+                  <p class="info-etape">
+                    <time [attr.datetime]="tentative.tenteeLe">{{
+                      formaterDate(tentative.tenteeLe)
+                    }}</time>
+                    @if (tentative.erreur) {
+                      · erreur : <code>{{ tentative.erreur }}</code>
+                    }
+                  </p>
+                </div>
+              </li>
+            }
+            @if (detail.statut === 'EN_ATTENTE') {
+              <li class="etape">
+                <span class="point point-attente" aria-hidden="true"></span>
+                <div>
+                  <p class="nom-etape">
+                    {{
+                      detail.tentatives.length === 0
+                        ? 'En attente du premier envoi'
+                        : 'Nouvel essai prévu'
+                    }}
+                  </p>
+                  <p class="info-etape">
+                    Relais réessaie automatiquement, 3 tentatives au maximum.
+                  </p>
+                </div>
+              </li>
+            } @else if (detail.statut === 'ECHEC') {
+              <li class="etape">
+                <span class="point point-echec" aria-hidden="true"></span>
+                <div>
+                  <p class="nom-etape">Envoi abandonné</p>
+                  <p class="info-etape">Aucune nouvelle tentative ne sera faite.</p>
+                </div>
+              </li>
+            }
+          </ol>
+        </section>
+
+        <div class="colonne-droite">
+          <section class="carte rl-apparition" aria-labelledby="titre-infos">
+            <h2 id="titre-infos" class="titre-carte">Informations</h2>
+            <dl class="infos">
+              <dt>Identifiant</dt>
+              <dd class="mono">{{ detail.id }}</dd>
+              <dt>Canal</dt>
+              <dd>{{ libellesCanal[detail.canal] }}</dd>
+              <dt>Clé d'API</dt>
+              <dd>
+                {{ detail.cle.nom }} · <span class="mono">{{ detail.cle.prefixe }}…</span>
+              </dd>
+              <dt>Mis à jour</dt>
+              <dd>
+                <time [attr.datetime]="detail.misAJourLe">{{
+                  formaterDate(detail.misAJourLe)
+                }}</time>
+              </dd>
+            </dl>
+          </section>
+
+          <section class="requete rl-apparition" aria-labelledby="titre-requete">
+            <div class="entete-requete">
+              <h2 id="titre-requete">Requête reçue</h2>
+              <button type="button" class="bouton-copier" (click)="copierLaRequete()">
+                {{ copie() === 'copiee' ? 'Copiée' : 'Copier' }}
+              </button>
+            </div>
+            <p class="rl-masque" aria-live="polite">
+              @switch (copie()) {
+                @case ('copiee') {
+                  Requête copiée dans le presse-papiers.
+                }
+                @case ('impossible') {
+                  Copie impossible : sélectionnez le texte et copiez-le à la main.
+                }
+              }
+            </p>
+            @if (copie() === 'impossible') {
+              <p class="copie-impossible">
+                Copie impossible : sélectionnez le texte et copiez-le à la main.
+              </p>
+            }
+            <pre><span class="methode">POST /v1/notifications</span>
+{{ requete() }}</pre>
+          </section>
+        </div>
+      </div>
+    }
+  </div>
+</app-mise-en-page-tableau>

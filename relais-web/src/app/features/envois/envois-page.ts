@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { rxResource, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 
 import { MiseEnPageTableau } from '../../shared/mise-en-page/mise-en-page-tableau';
@@ -45,7 +46,7 @@ function minuitAujourdhui(): Date {
 /** Écran Envois : chiffres du jour et liste paginée des envois du compte, avec recherche et filtres. */
 @Component({
   selector: 'app-envois-page',
-  imports: [MiseEnPageTableau, StatutBadge],
+  imports: [MiseEnPageTableau, RouterLink, StatutBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './envois-page.html',
   styleUrl: './envois-page.scss',

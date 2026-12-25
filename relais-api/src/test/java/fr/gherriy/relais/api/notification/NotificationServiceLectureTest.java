@@ -31,6 +31,7 @@ import fr.gherriy.relais.api.cleapi.Environnement;
 import fr.gherriy.relais.api.compte.Compte;
 import fr.gherriy.relais.api.commun.dto.PageResponse;
 import fr.gherriy.relais.api.compte.CompteRepository;
+import fr.gherriy.relais.api.notification.dto.CleUtiliseeResponse;
 import fr.gherriy.relais.api.notification.dto.FiltresNotifications;
 import fr.gherriy.relais.api.notification.dto.NotificationDetailResponse;
 import fr.gherriy.relais.api.notification.dto.NotificationResponse;
@@ -97,7 +98,9 @@ class NotificationServiceLectureTest {
         assertThat(detail.id()).isEqualTo(notification.getId());
         assertThat(detail.destinataire()).isEqualTo("client@exemple.fr");
         assertThat(detail.sujet()).isEqualTo("Bienvenue");
+        assertThat(detail.contenu()).isEqualTo("Merci pour votre inscription.");
         assertThat(detail.statut()).isEqualTo(StatutNotification.EN_ATTENTE);
+        assertThat(detail.cle()).isEqualTo(new CleUtiliseeResponse("Site web", "rl_test_abcdef"));
         assertThat(detail.tentatives()).isEmpty();
     }
 

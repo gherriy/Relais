@@ -21,5 +21,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./features/envois/envois-page').then((m) => m.EnvoisPage),
   },
+  {
+    path: 'envois/:id',
+    title: "Détail d'un envoi · Relais",
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/envois/detail/detail-envoi').then((m) => m.DetailEnvoi),
+  },
   { path: '**', redirectTo: 'envois' },
 ];

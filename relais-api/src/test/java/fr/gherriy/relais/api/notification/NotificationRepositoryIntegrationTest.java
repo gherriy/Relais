@@ -51,7 +51,7 @@ class NotificationRepositoryIntegrationTest {
     }
 
     @Test
-    void doitChargerLaNotificationEtSesTentativesTrieesEnUneSeuleRequete() {
+    void doitChargerLaNotificationSaCleEtSesTentativesTrieesEnUneSeuleRequete() {
         Notification notification = enregistrerNotificationAvecTentatives(3);
         statistiques.clear();
 
@@ -59,8 +59,10 @@ class NotificationRepositoryIntegrationTest {
                 .findDetailByIdAndCompteId(notification.getId(), notification.getCompte().getId())
                 .orElseThrow();
         List<Integer> numeros = detail.getTentatives().stream().map(tentative -> (int) tentative.getNumero()).toList();
+        String nomCle = detail.getCleApi().getNom();
 
         assertThat(numeros).containsExactly(1, 2, 3);
+        assertThat(nomCle).isEqualTo("Site web");
         assertThat(statistiques.getPrepareStatementCount()).isEqualTo(1);
     }
 

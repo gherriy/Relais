@@ -1,0 +1,363 @@
+.page {
+  max-width: 1120px;
+}
+
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.bouton-creer {
+  gap: 8px;
+}
+
+.carte {
+  padding: 24px;
+  border: 1px solid #ececea;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.titre-carte {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+// Formulaire de création
+.creation {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.champs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: flex-start;
+}
+
+.champ-nom {
+  flex: 1 1 280px;
+}
+
+.mode {
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 6px;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 500;
+  }
+}
+
+.choix-mode {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #f4f4f3;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    color: #5c5c5a;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:has(input:checked) {
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(10, 10, 10, 0.08);
+      color: var(--rl-encre);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--rl-accent);
+      outline-offset: 2px;
+    }
+  }
+
+  input {
+    accent-color: var(--rl-encre);
+    margin: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+// Bandeau de la nouvelle clé, affichée une seule fois
+.nouvelle-cle {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: var(--rl-encre);
+  color: #ffffff;
+}
+
+.entete-nouvelle-cle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+  }
+}
+
+.avertissement {
+  color: #b5b5b3;
+  font-size: 13px;
+}
+
+.valeur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  code {
+    flex: 1 1 320px;
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    font-family: 'Geist Mono', monospace;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.bouton-copier {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 11px;
+  background: #ffffff;
+  color: var(--rl-encre);
+  font:
+    500 14px Geist,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: #ececea;
+  }
+}
+
+.message-copie {
+  margin: 0;
+  color: #b5b5b3;
+  font-size: 13px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.lien-masquer {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  font:
+    500 13px Geist,
+    system-ui,
+    sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+// Liste des clés
+.carte-liste {
+  border: 1px solid #ececea;
+  border-radius: 16px;
+  background: #ffffff;
+  animation-delay: 60ms;
+}
+
+// position: relative garde les textes masqués (position absolue) dans la zone qui défile.
+.tableau-defilant {
+  position: relative;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+}
+
+th {
+  padding: 14px 20px;
+  border-bottom: 1px solid #ececea;
+  color: var(--rl-texte-doux);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+}
+
+td {
+  padding: 12px 20px;
+  border-bottom: 1px solid #f2f2f0;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.nom {
+  font-weight: 500;
+}
+
+.mono {
+  font-family: 'Geist Mono', monospace;
+  font-size: 13px;
+}
+
+.doux {
+  color: var(--rl-texte-doux);
+}
+
+.a-droite {
+  text-align: right;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.badge-nouvelle {
+  margin-left: 6px;
+  background: #eef3fd;
+  color: #1e3f8f;
+}
+
+.badge-test {
+  background: #f1f1ef;
+  color: #3f3f3d;
+}
+
+// Une clé révoquée reste visible, grisée, sans action possible.
+.revoquee td {
+  color: #8a8a88;
+}
+
+.revoquee .nom {
+  font-weight: 400;
+}
+
+.revoquee .prefixe {
+  text-decoration: line-through;
+}
+
+.bouton-revoquer {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #f3d3d0;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #a2251c;
+  font:
+    500 13px Geist,
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+
+  &:hover {
+    background: #fcebea;
+  }
+}
+
+.pied {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #ececea;
+}
+
+.bouton-page {
+  min-height: 44px;
+  font-size: 13px;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.note {
+  margin: 16px 0 0;
+  color: var(--rl-texte-doux);
+}
+
+// Fenêtre de confirmation de la révocation
+.fenetre {
+  width: min(440px, calc(100vw - 32px));
+  padding: 24px;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgba(10, 10, 10, 0.18);
+  color: var(--rl-encre);
+
+  &::backdrop {
+    background: rgba(10, 10, 10, 0.4);
+  }
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  p {
+    margin: 0 0 16px;
+    color: #3f3f3d;
+  }
+
+  .actions {
+    margin-top: 8px;
+  }
+}
+
+.bouton-danger {
+  background: #b42318;
+  color: #ffffff;
+
+  &:hover:not(:disabled) {
+    background: #8f1c13;
+  }
+}

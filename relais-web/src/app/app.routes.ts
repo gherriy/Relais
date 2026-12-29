@@ -27,5 +27,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./features/envois/detail/detail-envoi').then((m) => m.DetailEnvoi),
   },
+  {
+    path: 'cles',
+    title: "Clés d'API · Relais",
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/cles/cles-page').then((m) => m.ClesPage),
+  },
   { path: '**', redirectTo: 'envois' },
 ];

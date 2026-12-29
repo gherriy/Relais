@@ -1,0 +1,251 @@
+<app-mise-en-page-tableau>
+  <div class="page">
+    <header class="entete rl-apparition">
+      <div>
+        <h1 class="rl-titre">Clés d'API</h1>
+        <p class="rl-sous-titre">
+          Une clé par application. Gardez-la côté serveur, jamais dans le navigateur.
+        </p>
+      </div>
+      @if (!formulaireOuvert()) {
+        <button
+          type="button"
+          class="rl-bouton rl-bouton-noir bouton-creer"
+          (click)="ouvrirLeFormulaire()"
+        >
+          <svg
+            aria-hidden="true"
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Créer une clé
+        </button>
+      }
+    </header>
+
+    @if (formulaireOuvert()) {
+      <form
+        class="carte creation rl-apparition"
+        [formGroup]="formulaire"
+        (ngSubmit)="creer()"
+        novalidate
+      >
+        <h2 class="titre-carte">Nouvelle clé</h2>
+
+        @if (erreurCreation(); as message) {
+          <p class="rl-alerte" role="alert">{{ message }}</p>
+        }
+
+        <div class="champs">
+          <div class="rl-champ champ-nom">
+            <label for="cle-nom">Nom</label>
+            <input
+              id="cle-nom"
+              class="rl-saisie"
+              type="text"
+              placeholder="Par exemple : Site web"
+              formControlName="nom"
+              [attr.aria-invalid]="erreurNom() ? true : null"
+              [attr.aria-describedby]="erreurNom() ? 'cle-nom-erreur' : null"
+            />
+            @if (erreurNom(); as message) {
+              <p class="rl-erreur" id="cle-nom-erreur">{{ message }}</p>
+            }
+          </div>
+
+          <fieldset class="mode">
+            <legend>Mode</legend>
+            <div class="choix-mode">
+              <label>
+                <input type="radio" formControlName="environnement" value="TEST" />
+                Test
+              </label>
+              <label>
+                <input type="radio" formControlName="environnement" value="LIVE" />
+                Production
+              </label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="rl-bouton rl-bouton-clair" (click)="fermerLeFormulaire()">
+            Annuler
+          </button>
+          <button type="submit" class="rl-bouton rl-bouton-noir" [disabled]="creationEnCours()">
+            {{ creationEnCours() ? 'Création…' : 'Créer la clé' }}
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (nouvelleCle(); as cle) {
+      <section class="nouvelle-cle rl-apparition" aria-labelledby="titre-nouvelle-cle">
+        <div class="entete-nouvelle-cle">
+          <h2 id="titre-nouvelle-cle">Clé « {{ cle.nom }} » créée</h2>
+          <span class="avertissement">Copiez-la maintenant : elle ne sera plus affichée.</span>
+        </div>
+        <div class="valeur">
+          <code>{{ cle.cle }}</code>
+          <button type="button" class="bouton-copier" (click)="copierLaCle(cle.cle)">
+            {{ copie() === 'copiee' ? 'Copiée' : 'Copier la clé' }}
+          </button>
+        </div>
+        <p class="message-copie" aria-live="polite">
+          @switch (copie()) {
+            @case ('copiee') {
+              La clé est dans le presse-papiers.
+            }
+            @case ('impossible') {
+              Copie impossible : sélectionnez la clé et copiez-la à la main.
+            }
+          }
+        </p>
+        <button type="button" class="lien-masquer" (click)="masquerLaNouvelleCle()">
+          J'ai copié ma clé, masquer
+        </button>
+      </section>
+    }
+
+    <p class="rl-masque" aria-live="polite">{{ annonce() }}</p>
+
+    <section class="carte-liste rl-apparition" aria-labelledby="titre-liste">
+      <h2 id="titre-liste" class="rl-masque">Vos clés</h2>
+
+      @if (liste.error()) {
+        <div class="rl-etat" role="alert">
+          <p class="rl-titre-etat">Impossible de charger vos clés.</p>
+          <p class="rl-texte-etat">Vérifiez votre connexion, puis réessayez.</p>
+          <button type="button" class="rl-bouton rl-bouton-clair" (click)="liste.reload()">
+            Réessayer
+          </button>
+        </div>
+      } @else if (liste.isLoading() && !liste.hasValue()) {
+        <div class="rl-chargement" aria-busy="true">
+          <span class="rl-masque" role="status">Chargement des clés…</span>
+          @for (ligne of lignesChargement; track ligne) {
+            <div class="rl-ligne-chargement" aria-hidden="true"></div>
+          }
+        </div>
+      } @else if (liste.hasValue()) {
+        @let resultat = liste.value();
+        @if (resultat.contenu.length === 0) {
+          <div class="rl-etat">
+            <p class="rl-titre-etat">Aucune clé pour l'instant.</p>
+            <p class="rl-texte-etat">Créez une clé pour envoyer vos premières notifications.</p>
+          </div>
+        } @else {
+          <div class="tableau-defilant">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Nom</th>
+                  <th scope="col">Clé</th>
+                  <th scope="col">Mode</th>
+                  <th scope="col">Dernière utilisation</th>
+                  <th scope="col" class="a-droite"><span class="rl-masque">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (cle of resultat.contenu; track cle.id) {
+                  <tr [class.revoquee]="cle.revoqueeLe">
+                    <td class="nom">
+                      {{ cle.nom }}
+                      @if (cle.id === nouvelleCle()?.id && !cle.revoqueeLe) {
+                        <span class="badge badge-nouvelle">Nouvelle</span>
+                      }
+                    </td>
+                    <td class="mono prefixe">{{ cle.prefixe }}…</td>
+                    <td>
+                      @if (cle.environnement === 'TEST') {
+                        <span class="badge badge-test">{{ libellesMode[cle.environnement] }}</span>
+                      } @else {
+                        {{ libellesMode[cle.environnement] }}
+                      }
+                    </td>
+                    <td class="doux">
+                      @if (cle.revoqueeLe) {
+                        Révoquée le {{ dateDeRevocation(cle) }}
+                      } @else {
+                        {{ derniereUtilisation(cle) }}
+                      }
+                    </td>
+                    <td class="a-droite">
+                      @if (!cle.revoqueeLe) {
+                        <button
+                          type="button"
+                          class="bouton-revoquer"
+                          (click)="demanderLaRevocation(cle)"
+                        >
+                          Révoquer<span class="rl-masque"> la clé {{ cle.nom }}</span>
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (resultat.totalPages > 1) {
+            <div class="pied">
+              <button
+                type="button"
+                class="rl-bouton rl-bouton-clair bouton-page"
+                [disabled]="page() === 0 || liste.isLoading()"
+                (click)="page.set(page() - 1)"
+              >
+                Précédent
+              </button>
+              <button
+                type="button"
+                class="rl-bouton rl-bouton-clair bouton-page"
+                [disabled]="!pageSuivantePossible() || liste.isLoading()"
+                (click)="page.set(page() + 1)"
+              >
+                Suivant
+              </button>
+            </div>
+          }
+        }
+      }
+    </section>
+
+    <p class="note">
+      Les clés <span class="mono">rl_test_</span> servent aux essais : gardez les clés
+      <span class="mono">rl_live_</span> pour la production.
+    </p>
+  </div>
+
+  <dialog #fenetre class="fenetre" aria-labelledby="titre-revocation" (close)="fenetreFermee()">
+    @if (cleARevoquer(); as cle) {
+      <h2 id="titre-revocation">Révoquer la clé « {{ cle.nom }} » ?</h2>
+      <p>
+        Les applications qui l'utilisent recevront une erreur 401 dès maintenant. Cette action est
+        définitive.
+      </p>
+      @if (erreurRevocation(); as message) {
+        <p class="rl-alerte" role="alert">{{ message }}</p>
+      }
+      <div class="actions">
+        <button type="button" class="rl-bouton rl-bouton-clair" (click)="annulerLaRevocation()">
+          Annuler
+        </button>
+        <button
+          type="button"
+          class="rl-bouton bouton-danger"
+          [disabled]="revocationEnCours()"
+          (click)="confirmerLaRevocation()"
+        >
+          {{ revocationEnCours() ? 'Révocation…' : 'Révoquer la clé' }}
+        </button>
+      </div>
+    }
+  </dialog>
+</app-mise-en-page-tableau>

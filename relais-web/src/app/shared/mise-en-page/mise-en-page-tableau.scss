@@ -85,11 +85,15 @@
     border-bottom: 0;
   }
 
+  // Première ligne : le logo et « Se déconnecter ». Deuxième ligne : la navigation.
   .navigation {
+    order: 3;
+    flex: 1 1 100%;
     flex-direction: row;
   }
 
   .deconnexion {
+    order: 2;
     margin: 0 0 0 auto;
   }
 

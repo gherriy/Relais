@@ -38,7 +38,7 @@ class EssaiEchoueTest {
     private final UUID id = UUID.randomUUID();
     private final ConsumerRecord<String, NotificationDemandee> message = new ConsumerRecord<>(TOPIC, 0, 0L,
             id.toString(), new NotificationDemandee(id, UUID.randomUUID(), Canal.EMAIL, "client@exemple.fr",
-                    "Bienvenue", "Merci pour votre inscription.", Instant.now()));
+                    "Bienvenue", "Merci pour votre inscription.", Instant.now(), 1));
     private final Exception erreurSmtp = new ListenerExecutionFailedException("Échec du listener",
             new MailSendException("SMTP indisponible"));
 
@@ -77,5 +77,19 @@ class EssaiEchoueTest {
         essaiEchoue.failedDelivery(illisible, erreur, 1);
 
         verifyNoInteractions(publicateurStatuts);
+    }
+
+    @Test
+    void doitPublierNouvelEssaiAvecLeNumeroDeLaRelance() {
+        ConsumerRecord<String, NotificationDemandee> relance = new ConsumerRecord<>(TOPIC, 0, 1L, id.toString(),
+                new NotificationDemandee(id, UUID.randomUUID(), Canal.EMAIL, "client@exemple.fr", "Bienvenue",
+                        "Merci pour votre inscription.", Instant.now(), 4));
+
+        essaiEchoue.failedDelivery(relance, erreurSmtp, 1);
+
+        ArgumentCaptor<ResultatTentative> publie = ArgumentCaptor.forClass(ResultatTentative.class);
+        verify(publicateurStatuts).publier(publie.capture());
+        assertThat(publie.getValue().numeroEssai()).isEqualTo(4);
+        assertThat(publie.getValue().resultat()).isEqualTo(Resultat.NOUVEL_ESSAI);
     }
 }

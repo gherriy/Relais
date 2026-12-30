@@ -35,7 +35,8 @@ public class EcouteurNotifications {
     public void recevoir(NotificationDemandee notification, @Header(KafkaHeaders.DELIVERY_ATTEMPT) int essai) {
         log.debug("Notification reçue : {}, essai={}", notification, essai);
         envoyeurEmail.envoyer(notification);
-        publicateurStatuts.publier(ResultatTentative.envoye(notification.notificationId(), essai));
+        publicateurStatuts.publier(
+                ResultatTentative.envoye(notification.notificationId(), notification.numeroTentative(essai)));
 
     }
 }

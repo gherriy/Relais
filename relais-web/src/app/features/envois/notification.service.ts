@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 
 import {
   FiltresEnvois,
+  NotificationAcceptee,
   NotificationDetail,
   NotificationResume,
   Page,
@@ -37,6 +38,14 @@ export class NotificationService {
   /** Détail d'un envoi du compte : une réponse 404 si l'envoi n'existe pas ou appartient à un autre compte. */
   detail(id: string): Observable<NotificationDetail> {
     return this.http.get<NotificationDetail>(`/dashboard/notifications/${encodeURIComponent(id)}`);
+  }
+
+  /** Relance un envoi en échec : 202 si elle est acceptée, 409 si l'envoi n'est pas (ou plus) en échec. */
+  relancer(id: string): Observable<NotificationAcceptee> {
+    return this.http.post<NotificationAcceptee>(
+      `/dashboard/notifications/${encodeURIComponent(id)}/relance`,
+      null,
+    );
   }
 
   /** Chiffres des envois créés depuis l'instant donné. */

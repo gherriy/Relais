@@ -136,4 +136,48 @@ describe('DetailEnvoi', () => {
     await repondre(detail());
     expect(ecran.querySelector('h1')?.textContent).toContain('karim@exemple.fr');
   });
+
+  it('doit proposer « Réessayer maintenant » seulement pour un envoi en échec', async () => {
+    await repondre(detail({ statut: 'ENVOYEE' }));
+
+    expect(bouton('Réessayer maintenant')).toBeUndefined();
+  });
+
+  it('doit relancer l’envoi puis afficher qu’il est de nouveau en attente', async () => {
+    await repondre(detail());
+
+    bouton('Réessayer maintenant').click();
+    TestBed.tick();
+    expect(bouton('Relance…').disabled).toBe(true);
+
+    const relance = http.expectOne(`/dashboard/notifications/${ID}/relance`);
+    expect(relance.request.method).toBe('POST');
+    relance.flush({ id: ID, statut: 'EN_ATTENTE' }, { status: 202, statusText: 'Accepted' });
+    await fixture.whenStable();
+
+    expect(ecran.querySelector('app-statut-badge')?.textContent).toContain('En attente');
+    expect(bouton('Réessayer maintenant')).toBeUndefined();
+    expect(ecran.textContent).toContain('Nouvel essai prévu');
+    expect(ecran.querySelector('[aria-live="polite"]')?.textContent).toContain('Relance demandée');
+  });
+
+  it('doit expliquer le refus et recharger l’envoi quand il n’est plus en échec', async () => {
+    await repondre(detail());
+
+    bouton('Réessayer maintenant').click();
+    TestBed.tick();
+    http
+      .expectOne(`/dashboard/notifications/${ID}/relance`)
+      .flush(
+        { title: 'Relance impossible', detail: 'Seul un envoi en échec peut être relancé' },
+        { status: 409, statusText: 'Conflict' },
+      );
+    TestBed.tick();
+
+    await repondre(detail({ statut: 'ENVOYEE' }));
+    expect(ecran.querySelector('.erreur-relance')?.textContent).toContain(
+      'Seul un envoi en échec peut être relancé',
+    );
+    expect(bouton('Réessayer maintenant')).toBeUndefined();
+  });
 });

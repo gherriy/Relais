@@ -53,4 +53,15 @@ describe('NotificationService', () => {
     expect(requete.request.params.get('depuis')).toBe('2026-12-24T23:00:00.000Z');
     requete.flush({ envoyees: 0, enAttente: 0, enEchec: 0 });
   });
+
+  it('doit relancer un envoi par un POST sans corps', () => {
+    service.relancer('0b9e4f3c-2a51-4d1e-9a77-5c1f0e2d8a10').subscribe();
+
+    const requete = http.expectOne(
+      '/dashboard/notifications/0b9e4f3c-2a51-4d1e-9a77-5c1f0e2d8a10/relance',
+    );
+    expect(requete.request.method).toBe('POST');
+    expect(requete.request.body).toBeNull();
+    requete.flush({ id: '0b9e4f3c-2a51-4d1e-9a77-5c1f0e2d8a10', statut: 'EN_ATTENTE' });
+  });
 });

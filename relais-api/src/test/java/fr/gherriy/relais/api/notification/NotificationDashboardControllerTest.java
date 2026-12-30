@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import fr.gherriy.relais.api.commun.dto.PageResponse;
 import fr.gherriy.relais.api.notification.dto.CleUtiliseeResponse;
 import fr.gherriy.relais.api.notification.dto.FiltresNotifications;
+import fr.gherriy.relais.api.notification.dto.NotificationAccepteeResponse;
 import fr.gherriy.relais.api.notification.dto.NotificationDetailResponse;
 import fr.gherriy.relais.api.notification.dto.NotificationResumeResponse;
 import fr.gherriy.relais.api.notification.dto.StatistiquesResponse;
@@ -154,6 +155,53 @@ class NotificationDashboardControllerTest {
     @Test
     void doitRefuserLesChiffresSansJeton() {
         assertThat(mvc.get().uri("/dashboard/notifications/statistiques?depuis=2026-12-24T23:00:00Z"))
+                .hasStatus(HttpStatus.UNAUTHORIZED);
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    void doitAccepterLaRelanceDUnEnvoiEnEchec() {
+        UUID id = UUID.randomUUID();
+        when(notificationService.relancer(compteId, id))
+                .thenReturn(new NotificationAccepteeResponse(id, StatutNotification.EN_ATTENTE));
+
+        MvcTestResult resultat = mvc.post().uri("/dashboard/notifications/{id}/relance", id).with(connecte())
+                .exchange();
+
+        assertThat(resultat).hasStatus(HttpStatus.ACCEPTED);
+        assertThat(resultat).bodyJson().extractingPath("$.id").isEqualTo(id.toString());
+        assertThat(resultat).bodyJson().extractingPath("$.statut").isEqualTo("EN_ATTENTE");
+    }
+
+    @Test
+    void doitRenvoyer404QuandOnRelanceLEnvoiDUnAutreCompte() {
+        UUID id = UUID.randomUUID();
+        when(notificationService.relancer(compteId, id)).thenThrow(new NotificationIntrouvableException());
+
+        MvcTestResult resultat = mvc.post().uri("/dashboard/notifications/{id}/relance", id).with(connecte())
+                .exchange();
+
+        assertThat(resultat).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(resultat).bodyJson().extractingPath("$.title").isEqualTo("Notification introuvable");
+    }
+
+    @Test
+    void doitRenvoyer409QuandOnRelanceUnEnvoiQuiNEstPasEnEchec() {
+        UUID id = UUID.randomUUID();
+        when(notificationService.relancer(compteId, id)).thenThrow(new NotificationPasEnEchecException());
+
+        MvcTestResult resultat = mvc.post().uri("/dashboard/notifications/{id}/relance", id).with(connecte())
+                .exchange();
+
+        assertThat(resultat).hasStatus(HttpStatus.CONFLICT);
+        assertThat(resultat).bodyJson().extractingPath("$.title").isEqualTo("Relance impossible");
+        assertThat(resultat).bodyJson().extractingPath("$.detail")
+                .isEqualTo("Seul un envoi en échec peut être relancé");
+    }
+
+    @Test
+    void doitRefuserLaRelanceSansJeton() {
+        assertThat(mvc.post().uri("/dashboard/notifications/{id}/relance", UUID.randomUUID()))
                 .hasStatus(HttpStatus.UNAUTHORIZED);
         verifyNoInteractions(notificationService);
     }

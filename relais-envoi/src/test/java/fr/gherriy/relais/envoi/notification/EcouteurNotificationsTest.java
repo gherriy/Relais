@@ -34,7 +34,7 @@ class EcouteurNotificationsTest {
     private EcouteurNotifications ecouteur;
 
     private final NotificationDemandee notification = new NotificationDemandee(UUID.randomUUID(), UUID.randomUUID(),
-            Canal.EMAIL, "client@exemple.fr", "Bienvenue", "Merci pour votre inscription.", Instant.now());
+            Canal.EMAIL, "client@exemple.fr", "Bienvenue", "Merci pour votre inscription.", Instant.now(), 1);
 
     @Test
     void doitEnvoyerLEmailPuisPublierLeStatutEnvoyeAvecLeNumeroDEssai() {
@@ -54,5 +54,17 @@ class EcouteurNotificationsTest {
         doThrow(new MailSendException("SMTP indisponible")).when(envoyeurEmail).envoyer(notification);
         assertThatThrownBy(() -> ecouteur.recevoir(notification, 1)).isInstanceOf(MailSendException.class);
         verifyNoInteractions(publicateurStatuts);
+    }
+
+    @Test
+    void doitContinuerLaNumerotationPourUneRelance() {
+        NotificationDemandee relance = new NotificationDemandee(UUID.randomUUID(), UUID.randomUUID(), Canal.EMAIL,
+                "client@exemple.fr", "Bienvenue", "Merci pour votre inscription.", Instant.now(), 4);
+
+        ecouteur.recevoir(relance, 2);
+
+        ArgumentCaptor<ResultatTentative> publie = ArgumentCaptor.forClass(ResultatTentative.class);
+        verify(publicateurStatuts).publier(publie.capture());
+        assertThat(publie.getValue().numeroEssai()).isEqualTo(5);
     }
 }

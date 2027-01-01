@@ -47,7 +47,7 @@ class EchecDefinitifTest {
     void doitSignalerLEchecDefinitifAvecLIdEtLeTypeDErreurSansLAdresse(CapturedOutput sortie) {
         UUID id = UUID.randomUUID();
         NotificationDemandee notification = new NotificationDemandee(id, UUID.randomUUID(), Canal.EMAIL,
-                "client@exemple.fr", "Bienvenue", "Merci pour votre inscription.", Instant.now());
+                "client@exemple.fr", "Bienvenue", "Merci pour votre inscription.", Instant.now(), 1);
         ConsumerRecord<String, NotificationDemandee> message = new ConsumerRecord<>(TOPIC, 0, 42L, id.toString(), notification);
         Exception erreur = new ListenerExecutionFailedException("Échec du listener",
                 new MailSendException("550 <client@exemple.fr> destinataire inconnu"));
@@ -78,7 +78,7 @@ class EchecDefinitifTest {
     void doitPublierEchecAvecLeDernierNumeroDEssaiEtLeTypeDErreur() {
         UUID id = UUID.randomUUID();
         NotificationDemandee notification = new NotificationDemandee(id, UUID.randomUUID(), Canal.EMAIL,
-                "client@exemple.fr", "Bienvenue", "Merci pour votre inscription.", Instant.now());
+                "client@exemple.fr", "Bienvenue", "Merci pour votre inscription.", Instant.now(), 1);
         ConsumerRecord<String, NotificationDemandee> message = new ConsumerRecord<>(TOPIC, 0, 42L, id.toString(), notification);
         Exception erreur = new ListenerExecutionFailedException("Échec du listener",
                 new MailSendException("SMTP indisponible"));
@@ -109,5 +109,22 @@ class EchecDefinitifTest {
         assertThat(publie.getValue().numeroEssai()).isEqualTo(1);
         assertThat(publie.getValue().resultat()).isEqualTo(Resultat.ECHEC);
         assertThat(publie.getValue().erreur()).isEqualTo(EchecDefinitif.MESSAGE_ILLISIBLE);
+    }
+
+    @Test
+    void doitPublierEchecAvecLeDernierNumeroDeLaRelance() {
+        UUID id = UUID.randomUUID();
+        NotificationDemandee relance = new NotificationDemandee(id, UUID.randomUUID(), Canal.EMAIL,
+                "client@exemple.fr", "Bienvenue", "Merci pour votre inscription.", Instant.now(), 4);
+        ConsumerRecord<String, NotificationDemandee> message = new ConsumerRecord<>(TOPIC, 0, 43L, id.toString(), relance);
+        Exception erreur = new ListenerExecutionFailedException("Échec du listener",
+                new MailSendException("SMTP indisponible"));
+
+        echecDefinitif.accept(message, erreur);
+
+        ArgumentCaptor<ResultatTentative> publie = ArgumentCaptor.forClass(ResultatTentative.class);
+        verify(publicateurStatuts).publier(publie.capture());
+        assertThat(publie.getValue().numeroEssai()).isEqualTo(6);
+        assertThat(publie.getValue().resultat()).isEqualTo(Resultat.ECHEC);
     }
 }

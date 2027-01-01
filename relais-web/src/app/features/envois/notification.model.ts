@@ -38,6 +38,12 @@ export interface NotificationDetail {
   tentatives: Tentative[];
 }
 
+/** Réponse d'une relance acceptée (NotificationAccepteeResponse). */
+export interface NotificationAcceptee {
+  id: string;
+  statut: StatutNotification;
+}
+
 /** Page de résultats (PageResponse). */
 export interface Page<T> {
   contenu: T[];

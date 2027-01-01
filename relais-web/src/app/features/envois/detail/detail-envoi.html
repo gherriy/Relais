@@ -49,6 +49,24 @@
           {{ libellesCanal[detail.canal] }} · « {{ detail.sujet }} » · demandé le
           {{ formaterDate(detail.creeLe) }}
         </p>
+        @if (detail.statut === 'ECHEC') {
+          <button
+            type="button"
+            class="rl-bouton rl-bouton-noir relancer"
+            [disabled]="relanceEnCours()"
+            (click)="relancer()"
+          >
+            {{ relanceEnCours() ? 'Relance…' : 'Réessayer maintenant' }}
+          </button>
+        }
+        @if (erreurRelance(); as message) {
+          <p class="rl-alerte erreur-relance" role="alert">{{ message }}</p>
+        }
+        <p class="rl-masque" aria-live="polite">
+          @if (relanceAcceptee()) {
+            Relance demandée : un nouvel essai va partir.
+          }
+        </p>
       </header>
 
       <div class="colonnes">
@@ -110,7 +128,9 @@
                 <span class="point point-echec" aria-hidden="true"></span>
                 <div>
                   <p class="nom-etape">Envoi abandonné</p>
-                  <p class="info-etape">Aucune nouvelle tentative ne sera faite.</p>
+                  <p class="info-etape">
+                    Plus aucun essai automatique. Vous pouvez relancer l'envoi.
+                  </p>
                 </div>
               </li>
             }

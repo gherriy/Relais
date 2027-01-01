@@ -48,7 +48,8 @@ public class EchecDefinitif implements ConsumerRecordRecoverer {
                 message.key(), typeErreur);
         if (message.value() instanceof NotificationDemandee notification) {
             publicateurStatuts.publier(
-                    ResultatTentative.echec(notification.notificationId(), reessais.essais(), typeErreur));
+                    ResultatTentative.echec(notification.notificationId(),
+                            notification.numeroTentative(reessais.essais()), typeErreur));
         }
     }
 

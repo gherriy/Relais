@@ -36,13 +36,16 @@ public class NotificationService {
     private final NotificationRepository notificationRepository;
     private final CompteRepository compteRepository;
     private final CleApiRepository cleApiRepository;
+    private final TentativeRepository tentativeRepository;
     private final ApplicationEventPublisher evenements;
 
     public NotificationService(NotificationRepository notificationRepository, CompteRepository compteRepository,
-            CleApiRepository cleApiRepository, ApplicationEventPublisher evenements) {
+            CleApiRepository cleApiRepository, TentativeRepository tentativeRepository,
+            ApplicationEventPublisher evenements) {
         this.notificationRepository = notificationRepository;
         this.compteRepository = compteRepository;
         this.cleApiRepository = cleApiRepository;
+        this.tentativeRepository = tentativeRepository;
         this.evenements = evenements;
     }
 
@@ -60,6 +63,26 @@ public class NotificationService {
         evenements.publishEvent(NotificationDemandee.depuis(notification));
         log.info("Notification acceptée : compteId={}, notificationId={}, canal={}",
                 application.compteId(), notification.getId(), notification.getCanal());
+        return NotificationAccepteeResponse.depuis(notification);
+    }
+
+    /**
+     * Relance un envoi en échec : il repasse EN_ATTENTE et repart dans Kafka après le commit, avec une
+     * numérotation qui continue celle des tentatives déjà faites (4, 5, 6 après un premier échec).
+     */
+    @Transactional
+    public NotificationAccepteeResponse relancer(UUID compteId, UUID id) {
+        if (notificationRepository.relancerSiEnEchec(id, compteId, Instant.now()) == 0) {
+            throw notificationRepository.existsByIdAndCompteId(id, compteId)
+                    ? new NotificationPasEnEchecException()
+                    : new NotificationIntrouvableException();
+        }
+        Notification notification = notificationRepository.findByIdAndCompteId(id, compteId)
+                .orElseThrow(NotificationIntrouvableException::new);
+        int premierEssai = tentativeRepository.dernierNumero(id).orElse((short) 0) + 1;
+
+        evenements.publishEvent(NotificationDemandee.depuis(notification, premierEssai));
+        log.info("Envoi relancé : compteId={}, notificationId={}, premierEssai={}", compteId, id, premierEssai);
         return NotificationAccepteeResponse.depuis(notification);
     }
 

@@ -4,6 +4,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { MiseEnPageTableau } from '../../../shared/mise-en-page/mise-en-page-tableau';
+import { lireErreursApi } from '../../auth/erreurs-api';
 import { Canal, NotificationDetail } from '../notification.model';
 import { NotificationService } from '../notification.service';
 import { StatutBadge } from '../statut-badge';
@@ -42,6 +43,9 @@ export class DetailEnvoi {
 
   protected readonly libellesCanal = LIBELLES_CANAL;
   protected readonly copie = signal<'copiee' | 'impossible' | null>(null);
+  protected readonly relanceEnCours = signal(false);
+  protected readonly relanceAcceptee = signal(false);
+  protected readonly erreurRelance = signal<string | null>(null);
 
   protected readonly envoi = rxResource({
     params: () => this.id(),
@@ -57,6 +61,30 @@ export class DetailEnvoi {
   protected readonly requete = computed(() =>
     this.envoi.hasValue() ? requeteRecue(this.envoi.value()) : '',
   );
+
+  /**
+   * Relance l'envoi. En cas de succès, on affiche tout de suite le statut renvoyé par l'API (EN_ATTENTE) sans
+   * recharger l'écran. En cas de 409, l'envoi a changé entre-temps : on le recharge pour montrer son vrai statut.
+   */
+  protected relancer(): void {
+    this.relanceEnCours.set(true);
+    this.relanceAcceptee.set(false);
+    this.erreurRelance.set(null);
+    this.notifications.relancer(this.id()).subscribe({
+      next: (reponse) => {
+        this.relanceEnCours.set(false);
+        this.relanceAcceptee.set(true);
+        this.envoi.update((detail) => detail && { ...detail, statut: reponse.statut });
+      },
+      error: (erreur: unknown) => {
+        this.relanceEnCours.set(false);
+        this.erreurRelance.set(lireErreursApi(erreur).generale);
+        if (erreur instanceof HttpErrorResponse && erreur.status === 409) {
+          this.envoi.reload();
+        }
+      },
+    });
+  }
 
   protected async copierLaRequete(): Promise<void> {
     try {

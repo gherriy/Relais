@@ -65,6 +65,29 @@ class ParcoursNotificationIntegrationTest {
         assertThat(emailsAvecLeSujet(sujet)).isEmpty();
     }
 
+    @Test
+    void doitEnvoyerLEmailQuandOnRelanceUnEnvoiEnEchec() {
+        Compte compte = inscrire();
+        String sujet = "Relance après panne " + UUID.randomUUID();
+        configurerPannesSmtp(100);
+        String id = envoyer(compte, sujet);
+        attendreStatut(compte, id, "ECHEC", Duration.ofSeconds(60));
+        configurerPannesSmtp(0);
+
+        client.post()
+                .uri(EnvironnementRelais.urlRelaisApi() + "/dashboard/notifications/" + id + "/relance")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + connecter(compte))
+                .retrieve()
+                .toBodilessEntity();
+
+        attendreEmail(sujet);
+        attendreStatut(compte, id, "ENVOYEE", Duration.ofSeconds(30));
+        String detail = detailDansLeTableauDeBord(compte, id);
+        assertThat(JsonPath.<List<Integer>>read(detail, "$.tentatives[*].numero")).containsExactly(1, 2, 3, 4);
+        assertThat(JsonPath.<List<String>>read(detail, "$.tentatives[*].statut"))
+                .containsExactly("ECHEC", "ECHEC", "ECHEC", "SUCCES");
+    }
+
     /** Un compte neuf par test : chaque test ne voit que ses propres notifications. */
     private Compte inscrire() {
         String email = "e2e-" + UUID.randomUUID() + "@exemple.fr";
@@ -113,6 +136,15 @@ class ParcoursNotificationIntegrationTest {
 
     /** Détail de l'envoi avec ses tentatives, lu dans le tableau de bord après connexion (JWT). */
     private String detailDansLeTableauDeBord(Compte compte, String id) {
+        return client.get()
+                .uri(EnvironnementRelais.urlRelaisApi() + "/dashboard/notifications/" + id)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + connecter(compte))
+                .retrieve()
+                .body(String.class);
+    }
+
+    /** Connexion au tableau de bord : renvoie le JWT. */
+    private String connecter(Compte compte) {
         String connexion = client.post()
                 .uri(EnvironnementRelais.urlRelaisApi() + "/auth/connexion")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -120,12 +152,7 @@ class ParcoursNotificationIntegrationTest {
                         {"email":"%s","motDePasse":"%s"}""".formatted(compte.email(), MOT_DE_PASSE))
                 .retrieve()
                 .body(String.class);
-        String jeton = JsonPath.read(connexion, "$.jeton");
-        return client.get()
-                .uri(EnvironnementRelais.urlRelaisApi() + "/dashboard/notifications/" + id)
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + jeton)
-                .retrieve()
-                .body(String.class);
+        return JsonPath.read(connexion, "$.jeton");
     }
 
     /** Attend l'email dans Mailpit, puis renvoie son détail en JSON. */

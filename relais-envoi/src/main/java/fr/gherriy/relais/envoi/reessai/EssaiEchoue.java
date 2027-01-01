@@ -38,7 +38,8 @@ public class EssaiEchoue implements RetryListener {
 
         boolean unAutreEssaiVaSuivre = essai < reessais.essais();
         if (unAutreEssaiVaSuivre && message.value() instanceof NotificationDemandee notification) {
-            publicateurStatuts.publier(ResultatTentative.nouvelEssai(notification.notificationId(), essai, typeErreur));
+            publicateurStatuts.publier(ResultatTentative.nouvelEssai(notification.notificationId(),
+                    notification.numeroTentative(essai), typeErreur));
         }
     }
 }

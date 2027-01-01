@@ -33,7 +33,7 @@ class PublicateurNotificationsTest {
     private PublicateurNotifications publicateur;
 
     private final NotificationDemandee message = new NotificationDemandee(UUID.randomUUID(), UUID.randomUUID(),
-            Canal.EMAIL, "client@exemple.fr", "Bienvenue", "Merci pour votre inscription.", Instant.now());
+            Canal.EMAIL, "client@exemple.fr", "Bienvenue", "Merci pour votre inscription.", Instant.now(), 1);
 
     @Test
     void doitPublierSurLeTopicAvecLIdDeLaNotificationCommeCle() {

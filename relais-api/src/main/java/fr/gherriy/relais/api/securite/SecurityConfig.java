@@ -24,6 +24,9 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.POST, "/auth/inscription", "/auth/connexion").permitAll()
                 .requestMatchers("/actuator/health", "/error").permitAll()
+                // Documentation de l'API publique (contrat OpenAPI et Swagger UI), en lecture seule.
+                .requestMatchers(HttpMethod.GET, "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html",
+                        "/swagger-ui/**").permitAll()
                 .requestMatchers("/dashboard/**").authenticated()
                 .anyRequest().denyAll())
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()))

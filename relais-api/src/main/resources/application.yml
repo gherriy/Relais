@@ -33,4 +33,7 @@ spring:
 relais:
   jwt:
     duree: 1h
+# Documentation publique : seule l'API des applications (/v1) est décrite, pas /auth ni /dashboard.
+springdoc:
+  paths-to-match: /v1/**
 

@@ -1,0 +1,12 @@
+# Contexte de construction des images : seulement le code source
+**/target/
+**/node_modules/
+**/dist/
+**/.angular/
+.git/
+.github/
+.env
+.env.*
+.idea/
+.vscode/
+**/.DS_Store

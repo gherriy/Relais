@@ -33,9 +33,11 @@ public class NotificationController {
     }
 
     @Operation(summary = "Envoyer une notification",
-            description = "La notification est enregistrée puis envoyée en arrière-plan, avec 3 essais au maximum.")
+            description = "La notification est enregistrée puis envoyée en arrière-plan, avec 3 essais au maximum. "
+                    + "Donnez soit sujet et contenu, soit le code d'un modèle et ses variables.")
     @ApiResponse(responseCode = "202", description = "Notification acceptée, en attente d'envoi")
-    @ApiResponse(responseCode = "400", description = "Champ manquant ou invalide (détail par champ dans erreurs)")
+    @ApiResponse(responseCode = "400", description = "Champ manquant ou invalide (détail par champ dans erreurs), "
+            + "modèle inconnu ou variables manquantes (liste dans variablesManquantes)")
     @ApiResponse(responseCode = "401", description = "Clé d'API absente, inconnue ou révoquée")
     @PostMapping
     @ResponseStatus(HttpStatus.ACCEPTED)

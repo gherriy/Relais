@@ -18,6 +18,8 @@ import fr.gherriy.relais.api.cleapi.CleApiRepository;
 import fr.gherriy.relais.api.commun.dto.PageResponse;
 import fr.gherriy.relais.api.compte.Compte;
 import fr.gherriy.relais.api.compte.CompteRepository;
+import fr.gherriy.relais.api.modele.ModeleRendu;
+import fr.gherriy.relais.api.modele.ModeleService;
 import fr.gherriy.relais.api.notification.dto.CreationNotificationRequest;
 import fr.gherriy.relais.api.notification.dto.FiltresNotifications;
 import fr.gherriy.relais.api.notification.dto.NotificationAccepteeResponse;
@@ -37,28 +39,34 @@ public class NotificationService {
     private final CompteRepository compteRepository;
     private final CleApiRepository cleApiRepository;
     private final TentativeRepository tentativeRepository;
+    private final ModeleService modeleService;
     private final ApplicationEventPublisher evenements;
 
     public NotificationService(NotificationRepository notificationRepository, CompteRepository compteRepository,
-            CleApiRepository cleApiRepository, TentativeRepository tentativeRepository,
+            CleApiRepository cleApiRepository, TentativeRepository tentativeRepository, ModeleService modeleService,
             ApplicationEventPublisher evenements) {
         this.notificationRepository = notificationRepository;
         this.compteRepository = compteRepository;
         this.cleApiRepository = cleApiRepository;
         this.tentativeRepository = tentativeRepository;
+        this.modeleService = modeleService;
         this.evenements = evenements;
     }
 
     /**
      * Enregistre la notification, puis annonce l'événement. La publication dans Kafka n'a lieu
-     * qu'après le commit (voir PublicateurNotifications).
+     * qu'après le commit (voir PublicateurNotifications). Avec un modèle, c'est le texte final, variables
+     * remplacées, qui est enregistré : relais-envoi n'a pas à connaître les modèles.
      */
     @Transactional
     public NotificationAccepteeResponse creer(CleApiAuthentifiee application, CreationNotificationRequest demande) {
+        ModeleRendu message = demande.modele() == null
+                ? new ModeleRendu(demande.sujet().trim(), demande.contenu())
+                : modeleService.rendre(application.compteId(), demande.modele(), demande.variablesOuAucune());
         Compte compte = compteRepository.getReferenceById(application.compteId());
         CleApi cle = cleApiRepository.getReferenceById(application.cleId());
         Notification notification = notificationRepository.save(new Notification(compte, cle, demande.canal(),
-                demande.destinataire().trim(), demande.sujet().trim(), demande.contenu()));
+                demande.destinataire().trim(), message.sujet(), message.contenu()));
 
         evenements.publishEvent(NotificationDemandee.depuis(notification));
         log.info("Notification acceptée : compteId={}, notificationId={}, canal={}",

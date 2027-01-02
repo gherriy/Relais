@@ -18,6 +18,11 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import fr.gherriy.relais.api.cleapi.CleApiIntrouvableException;
 import fr.gherriy.relais.api.compte.CompteIntrouvableException;
 import fr.gherriy.relais.api.compte.EmailDejaUtiliseException;
+import fr.gherriy.relais.api.modele.CodeModeleDejaUtiliseException;
+import fr.gherriy.relais.api.modele.ModeleInconnuException;
+import fr.gherriy.relais.api.modele.ModeleIntrouvableException;
+import fr.gherriy.relais.api.modele.ObjetTropLongException;
+import fr.gherriy.relais.api.modele.VariablesManquantesException;
 import fr.gherriy.relais.api.notification.NotificationIntrouvableException;
 import fr.gherriy.relais.api.notification.NotificationPasEnEchecException;
 import fr.gherriy.relais.api.securite.CleApiInvalideException;
@@ -58,6 +63,43 @@ public class GestionnaireErreurs extends ResponseEntityExceptionHandler {
     ProblemDetail notificationPasEnEchec(NotificationPasEnEchecException exception) {
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
         probleme.setTitle("Relance impossible");
+        return probleme;
+    }
+
+    @ExceptionHandler(ModeleIntrouvableException.class)
+    ProblemDetail modeleIntrouvable(ModeleIntrouvableException exception) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+        probleme.setTitle("Modèle introuvable");
+        return probleme;
+    }
+
+    @ExceptionHandler(CodeModeleDejaUtiliseException.class)
+    ProblemDetail codeModeleDejaUtilise(CodeModeleDejaUtiliseException exception) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
+        probleme.setTitle("Code déjà utilisé");
+        return probleme;
+    }
+
+    /** Un code de modèle inconnu dans le corps de la requête est une erreur de saisie (400), pas une URL absente. */
+    @ExceptionHandler(ModeleInconnuException.class)
+    ProblemDetail modeleInconnu(ModeleInconnuException exception) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+        probleme.setTitle("Modèle inconnu");
+        return probleme;
+    }
+
+    @ExceptionHandler(VariablesManquantesException.class)
+    ProblemDetail variablesManquantes(VariablesManquantesException exception) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+        probleme.setTitle("Variables manquantes");
+        probleme.setProperty("variablesManquantes", exception.getVariables());
+        return probleme;
+    }
+
+    @ExceptionHandler(ObjetTropLongException.class)
+    ProblemDetail objetTropLong(ObjetTropLongException exception) {
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+        probleme.setTitle("Objet trop long");
         return probleme;
     }
 

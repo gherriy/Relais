@@ -9,9 +9,12 @@ import static org.mockito.ArgumentMatchers.any;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+
+import java.util.Map;
 
 import fr.gherriy.relais.api.cleapi.CleApi;
 import fr.gherriy.relais.api.cleapi.CleApiAuthentifiee;
@@ -19,6 +22,8 @@ import fr.gherriy.relais.api.cleapi.CleApiRepository;
 import fr.gherriy.relais.api.cleapi.Environnement;
 import fr.gherriy.relais.api.compte.Compte;
 import fr.gherriy.relais.api.compte.CompteRepository;
+import fr.gherriy.relais.api.modele.ModeleRendu;
+import fr.gherriy.relais.api.modele.ModeleService;
 import fr.gherriy.relais.api.notification.dto.CreationNotificationRequest;
 import fr.gherriy.relais.api.notification.dto.NotificationAccepteeResponse;
 
@@ -35,6 +40,9 @@ class NotificationServiceTest {
     private CleApiRepository cleApiRepository;
 
     @Mock
+    private ModeleService modeleService;
+
+    @Mock
     private ApplicationEventPublisher evenements;
 
     @InjectMocks
@@ -44,7 +52,7 @@ class NotificationServiceTest {
     private final CleApi cle = new CleApi(compte, "Site web", Environnement.TEST, "rl_test_abcdef", "hash-sha256");
     private final CleApiAuthentifiee application = new CleApiAuthentifiee(cle.getId(), compte.getId(), Environnement.TEST);
     private final CreationNotificationRequest demande = new CreationNotificationRequest(Canal.EMAIL,
-            " client@exemple.fr ", " Bienvenue ", "Merci pour votre inscription.");
+            " client@exemple.fr ", " Bienvenue ", "Merci pour votre inscription.", null, null);
 
     @BeforeEach
     void preparer() {
@@ -88,5 +96,28 @@ class NotificationServiceTest {
 
         assertThat(reponse.id()).isNotNull();
         assertThat(reponse.statut()).isEqualTo(StatutNotification.EN_ATTENTE);
+    }
+
+    @Test
+    void doitEnvoyerLeTexteSansPasserParLesModelesQuandIlEstFourni() {
+        service.creer(application, demande);
+
+        verifyNoInteractions(modeleService);
+    }
+
+    @Test
+    void doitEnregistrerLeTexteDuModeleAvecLesVariablesRemplacees() {
+        Map<String, String> variables = Map.of("prenom", "Karim");
+        CreationNotificationRequest avecModele = new CreationNotificationRequest(Canal.EMAIL, "client@exemple.fr",
+                null, null, "bienvenue", variables);
+        when(modeleService.rendre(compte.getId(), "bienvenue", variables))
+                .thenReturn(new ModeleRendu("Bienvenue Karim", "Bonjour Karim, merci."));
+
+        service.creer(application, avecModele);
+
+        ArgumentCaptor<Notification> captee = ArgumentCaptor.forClass(Notification.class);
+        verify(notificationRepository).save(captee.capture());
+        assertThat(captee.getValue().getSujet()).isEqualTo("Bienvenue Karim");
+        assertThat(captee.getValue().getContenu()).isEqualTo("Bonjour Karim, merci.");
     }
 }

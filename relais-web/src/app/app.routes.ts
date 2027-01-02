@@ -28,6 +28,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/envois/detail/detail-envoi').then((m) => m.DetailEnvoi),
   },
   {
+    path: 'modeles',
+    title: 'Modèles · Relais',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/modeles/modeles-page').then((m) => m.ModelesPage),
+  },
+  {
     path: 'cles',
     title: "Clés d'API · Relais",
     canActivate: [authGuard],

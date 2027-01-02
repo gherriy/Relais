@@ -1,6 +1,7 @@
 package fr.gherriy.relais.api.notification;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -25,6 +26,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import fr.gherriy.relais.api.cleapi.AuthentificationCleApiService;
 import fr.gherriy.relais.api.cleapi.CleApiAuthentifiee;
 import fr.gherriy.relais.api.cleapi.Environnement;
+import fr.gherriy.relais.api.modele.VariablesManquantesException;
 import fr.gherriy.relais.api.notification.dto.NotificationAccepteeResponse;
 import fr.gherriy.relais.api.notification.dto.NotificationResponse;
 import fr.gherriy.relais.api.securite.PointEntreeCleApi;
@@ -97,6 +99,49 @@ class NotificationControllerTest {
         assertThat(resultat).bodyJson().extractingPath("$.erreurs.sujet").isEqualTo("Le sujet est obligatoire");
         assertThat(resultat).bodyJson().extractingPath("$.erreurs.contenu").isEqualTo("Le contenu est obligatoire");
         verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    void doitAccepterUnModeleEtSesVariablesSansSujetNiContenu() {
+        when(notificationService.creer(eq(application), any()))
+                .thenReturn(new NotificationAccepteeResponse(UUID.randomUUID(), StatutNotification.EN_ATTENTE));
+
+        MvcTestResult resultat = envoyer("""
+                {"canal": "EMAIL", "destinataire": "client@exemple.fr",
+                 "modele": "reset-mot-de-passe", "variables": {"prenom": "Karim"}}
+                """);
+
+        assertThat(resultat).hasStatus(HttpStatus.ACCEPTED);
+    }
+
+    @Test
+    void doitRefuserUnModeleEnvoyeAvecUnSujetEtUnContenu() {
+        MvcTestResult resultat = envoyer("""
+                {"canal": "EMAIL", "destinataire": "client@exemple.fr",
+                 "sujet": "Bienvenue", "contenu": "Merci.", "modele": "bienvenue"}
+                """);
+
+        assertThat(resultat).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(resultat).bodyJson().extractingPath("$.erreurs.sujet")
+                .isEqualTo("Le sujet vient du modèle : ne l'envoyez pas avec un modèle");
+        assertThat(resultat).bodyJson().extractingPath("$.erreurs.contenu")
+                .isEqualTo("Le contenu vient du modèle : ne l'envoyez pas avec un modèle");
+        verifyNoInteractions(notificationService);
+    }
+
+    @Test
+    void doitListerLesVariablesManquantesDansLaReponse() {
+        when(notificationService.creer(eq(application), any()))
+                .thenThrow(new VariablesManquantesException(List.of("prenom", "lien")));
+
+        MvcTestResult resultat = envoyer("""
+                {"canal": "EMAIL", "destinataire": "client@exemple.fr", "modele": "reset-mot-de-passe"}
+                """);
+
+        assertThat(resultat).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(resultat).bodyJson().extractingPath("$.title").isEqualTo("Variables manquantes");
+        assertThat(resultat).bodyJson().extractingPath("$.variablesManquantes").asArray()
+                .containsExactly("prenom", "lien");
     }
 
     @Test

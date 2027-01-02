@@ -11,6 +11,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { MiseEnPageTableau } from '../../shared/mise-en-page/mise-en-page-tableau';
+import { depuis } from '../../shared/temps/temps-relatif';
 import { lireErreursApi } from '../auth/erreurs-api';
 import { CleApi, CleCreee, Environnement } from './cle-api.model';
 import { CleApiService } from './cle-api.service';
@@ -26,25 +27,6 @@ const MESSAGES_NOM: Record<string, string> = {
 const LIBELLES_MODE: Record<Environnement, string> = { TEST: 'Test', LIVE: 'Production' };
 
 const DATE_COURTE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
-const TEMPS_RELATIF = new Intl.RelativeTimeFormat('fr-FR', { numeric: 'auto' });
-
-/** « il y a 2 minutes », « hier », « il y a 3 mois »… */
-function depuis(iso: string, maintenant = Date.now()): string {
-  const secondes = Math.round((new Date(iso).getTime() - maintenant) / 1000);
-  const unites: [Intl.RelativeTimeFormatUnit, number][] = [
-    ['year', 31_536_000],
-    ['month', 2_592_000],
-    ['day', 86_400],
-    ['hour', 3_600],
-    ['minute', 60],
-  ];
-  for (const [unite, duree] of unites) {
-    if (Math.abs(secondes) >= duree) {
-      return TEMPS_RELATIF.format(Math.round(secondes / duree), unite);
-    }
-  }
-  return "à l'instant";
-}
 
 /** Écran Clés d'API : liste, création (clé affichée une seule fois) et révocation confirmée. */
 @Component({

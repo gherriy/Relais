@@ -1,0 +1,301 @@
+<app-mise-en-page-tableau>
+  <div class="page">
+    <header class="entete rl-apparition">
+      <div>
+        <h1 class="rl-titre">Modèles</h1>
+        <p class="rl-sous-titre">
+          Écrivez le message une fois. Vos applications n'envoient que les variables.
+        </p>
+      </div>
+      <button type="button" class="rl-bouton rl-bouton-noir bouton-nouveau" (click)="nouveau()">
+        <svg
+          aria-hidden="true"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        Nouveau modèle
+      </button>
+    </header>
+
+    <p class="rl-masque" aria-live="polite">{{ annonce() }}</p>
+
+    <div class="colonnes">
+      <nav class="carte liste rl-apparition" aria-label="Liste des modèles">
+        <label class="recherche">
+          <svg
+            aria-hidden="true"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#6b6b69"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <span class="rl-masque">Rechercher un modèle</span>
+          <input
+            type="search"
+            placeholder="Rechercher"
+            [value]="recherche()"
+            (input)="recherche.set($any($event.target).value)"
+          />
+        </label>
+
+        @if (liste.error()) {
+          <div class="etat-liste" role="alert">
+            Impossible de charger vos modèles.
+            <button type="button" class="rl-bouton rl-bouton-clair" (click)="liste.reload()">
+              Réessayer
+            </button>
+          </div>
+        } @else if (liste.isLoading() && !liste.hasValue()) {
+          <div class="rl-chargement" aria-busy="true">
+            <span class="rl-masque" role="status">Chargement des modèles…</span>
+            @for (ligne of lignesChargement; track ligne) {
+              <div class="rl-ligne-chargement" aria-hidden="true"></div>
+            }
+          </div>
+        } @else if (liste.hasValue()) {
+          @if (liste.value().contenu.length === 0) {
+            <p class="etat-liste">Aucun modèle pour l'instant.</p>
+          } @else if (modelesFiltres().length === 0) {
+            <p class="etat-liste">Aucun modèle ne correspond à « {{ recherche() }} ».</p>
+          } @else {
+            <ul>
+              @for (modele of modelesFiltres(); track modele.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="element"
+                    [class.actif]="modele.id === selection()?.id"
+                    [attr.aria-current]="modele.id === selection()?.id ? 'true' : null"
+                    (click)="choisir(modele)"
+                  >
+                    <span class="nom-element">{{ modele.nom }}</span>
+                    <span class="resume">{{ resume(modele) }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        }
+      </nav>
+
+      @if (selection() || creation()) {
+        <form
+          class="carte editeur rl-apparition"
+          [formGroup]="formulaire"
+          (ngSubmit)="enregistrer()"
+          novalidate
+          aria-labelledby="titre-editeur"
+        >
+          <div class="entete-editeur">
+            <div>
+              <h2 id="titre-editeur">{{ selection()?.nom ?? 'Nouveau modèle' }}</h2>
+              @if (selection(); as modele) {
+                <p class="code-courant">{{ modele.code }}</p>
+              }
+            </div>
+            <span class="canal">Email</span>
+          </div>
+
+          <div class="corps-editeur">
+            @if (erreurGenerale(); as message) {
+              <p class="rl-alerte" role="alert">{{ message }}</p>
+            }
+
+            <div class="ligne-champs">
+              <div class="rl-champ">
+                <label for="modele-nom">Nom</label>
+                <input
+                  id="modele-nom"
+                  class="rl-saisie"
+                  type="text"
+                  placeholder="Par exemple : Bienvenue"
+                  formControlName="nom"
+                  (input)="nomModifie()"
+                  [attr.aria-invalid]="erreur('nom') ? true : null"
+                  [attr.aria-describedby]="erreur('nom') ? 'modele-nom-erreur' : null"
+                />
+                @if (erreur('nom'); as message) {
+                  <p class="rl-erreur" id="modele-nom-erreur">{{ message }}</p>
+                }
+              </div>
+
+              <div class="rl-champ">
+                <label for="modele-code">Code</label>
+                <input
+                  id="modele-code"
+                  class="rl-saisie mono"
+                  type="text"
+                  placeholder="bienvenue"
+                  formControlName="code"
+                  [attr.aria-invalid]="erreur('code') ? true : null"
+                  aria-describedby="modele-code-aide"
+                />
+                @if (erreur('code'); as message) {
+                  <p class="rl-erreur" id="modele-code-aide">{{ message }}</p>
+                } @else {
+                  <p class="rl-aide" id="modele-code-aide">Le nom à donner dans votre appel.</p>
+                }
+              </div>
+            </div>
+
+            <div class="rl-champ">
+              <label for="modele-objet">Objet</label>
+              <input
+                id="modele-objet"
+                class="rl-saisie"
+                type="text"
+                formControlName="objet"
+                [attr.aria-invalid]="erreur('objet') ? true : null"
+                [attr.aria-describedby]="erreur('objet') ? 'modele-objet-erreur' : null"
+              />
+              @if (erreur('objet'); as message) {
+                <p class="rl-erreur" id="modele-objet-erreur">{{ message }}</p>
+              }
+            </div>
+
+            <div class="rl-champ">
+              <label for="modele-message">Message</label>
+              <textarea
+                id="modele-message"
+                class="rl-saisie zone-message"
+                rows="8"
+                [placeholder]="'Bonjour ' + exempleVariable + ','"
+                formControlName="message"
+                [attr.aria-invalid]="erreur('message') ? true : null"
+                aria-describedby="modele-message-aide"
+              ></textarea>
+              @if (erreur('message'); as message) {
+                <p class="rl-erreur" id="modele-message-aide">{{ message }}</p>
+              } @else {
+                <p class="rl-aide" id="modele-message-aide">
+                  Écrivez une variable entre doubles accolades : {{ exempleVariable }}.
+                </p>
+              }
+            </div>
+
+            <div>
+              <p class="titre-variables">Variables trouvées</p>
+              @if (variables().length === 0) {
+                <p class="rl-aide">Aucune variable pour l'instant.</p>
+              } @else {
+                <ul class="variables">
+                  @for (variable of variables(); track variable) {
+                    <li>{{ variable }}</li>
+                  }
+                </ul>
+              }
+            </div>
+
+            <div class="actions">
+              @if (selection()) {
+                <button
+                  type="button"
+                  class="rl-bouton rl-bouton-clair bouton-supprimer"
+                  (click)="demanderLaSuppression()"
+                >
+                  Supprimer
+                </button>
+              }
+              <button
+                type="submit"
+                class="rl-bouton rl-bouton-noir"
+                [disabled]="enregistrementEnCours()"
+              >
+                {{ enregistrementEnCours() ? 'Enregistrement…' : 'Enregistrer' }}
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <aside class="cote rl-apparition">
+          <section class="carte apercu" aria-labelledby="titre-apercu">
+            <h2 id="titre-apercu">Aperçu avec des exemples</h2>
+            <div class="boite-apercu">
+              <p class="objet-apercu">
+                <!-- Chaque morceau dans son span : aucun espace ajouté autour des valeurs d'exemple. -->
+                @for (morceau of apercuObjet(); track $index) {
+                  <span [class.variable]="morceau.variable">{{ morceau.texte }}</span>
+                }
+              </p>
+              <p class="message-apercu">
+                <!-- Chaque morceau dans son span : aucun espace ajouté autour des valeurs d'exemple. -->
+                @for (morceau of apercuMessage(); track $index) {
+                  <span [class.variable]="morceau.variable">{{ morceau.texte }}</span>
+                }
+              </p>
+            </div>
+          </section>
+
+          <section class="appel" aria-labelledby="titre-appel">
+            <div class="entete-appel">
+              <h2 id="titre-appel">Appel depuis votre code</h2>
+              <button type="button" class="bouton-copier" (click)="copierLAppel()">
+                {{ copie() === 'copiee' ? 'Copié' : 'Copier' }}
+              </button>
+            </div>
+            <pre>{{ appel() }}</pre>
+            <p class="message-copie" aria-live="polite">
+              @if (copie() === 'impossible') {
+                Copie impossible : sélectionnez le texte et copiez-le à la main.
+              }
+            </p>
+          </section>
+        </aside>
+      } @else {
+        <section class="carte vide rl-apparition">
+          @if (liste.hasValue() && liste.value().contenu.length === 0) {
+            <p class="rl-titre-etat">Créez votre premier modèle.</p>
+            <p class="rl-texte-etat">
+              Un modèle garde l'objet et le message. Vos applications n'envoient plus que son code
+              et les variables.
+            </p>
+            <button type="button" class="rl-bouton rl-bouton-noir" (click)="nouveau()">
+              Nouveau modèle
+            </button>
+          } @else {
+            <p class="rl-texte-etat">Choisissez un modèle dans la liste, ou créez-en un nouveau.</p>
+          }
+        </section>
+      }
+    </div>
+  </div>
+
+  <dialog #fenetre class="rl-fenetre" aria-labelledby="titre-suppression">
+    @if (selection(); as modele) {
+      <h2 id="titre-suppression">Supprimer le modèle « {{ modele.nom }} » ?</h2>
+      <p>
+        Les appels qui utilisent le code <span class="mono">{{ modele.code }}</span> recevront une
+        erreur 400. Les envois déjà faits restent dans l'historique.
+      </p>
+      @if (erreurSuppression(); as message) {
+        <p class="rl-alerte" role="alert">{{ message }}</p>
+      }
+      <div class="actions">
+        <button type="button" class="rl-bouton rl-bouton-clair" (click)="annulerLaSuppression()">
+          Annuler
+        </button>
+        <button
+          type="button"
+          class="rl-bouton rl-bouton-danger"
+          [disabled]="suppressionEnCours()"
+          (click)="confirmerLaSuppression()"
+        >
+          {{ suppressionEnCours() ? 'Suppression…' : 'Supprimer le modèle' }}
+        </button>
+      </div>
+    }
+  </dialog>
+</app-mise-en-page-tableau>

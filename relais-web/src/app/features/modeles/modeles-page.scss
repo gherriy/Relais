@@ -1,0 +1,340 @@
+.page {
+  max-width: 1120px;
+}
+
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.bouton-nouveau {
+  gap: 8px;
+}
+
+.mono {
+  font-family: 'Geist Mono', monospace;
+}
+
+.colonnes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.carte {
+  border: 1px solid #ececea;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+// Liste des modèles
+.liste {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 10px;
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.recherche {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 6px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--rl-bordure);
+
+  &:focus-within {
+    outline: 2px solid var(--rl-accent);
+    outline-offset: 2px;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font: inherit;
+  }
+}
+
+.element {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rl-encre);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms;
+
+  &:hover {
+    background: #f4f4f3;
+  }
+
+  &.actif {
+    background: #f1f1ef;
+  }
+}
+
+.nom-element {
+  font-weight: 500;
+}
+
+.resume {
+  color: var(--rl-texte-doux);
+  font-size: 13px;
+}
+
+.etat-liste {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px;
+  color: var(--rl-texte-doux);
+}
+
+// Éditeur
+.editeur {
+  flex: 999 1 420px;
+  min-width: 0;
+}
+
+.entete-editeur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px;
+  border-bottom: 1px solid #ececea;
+
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+}
+
+.code-courant {
+  margin: 2px 0 0;
+  color: var(--rl-texte-doux);
+  font-family: 'Geist Mono', monospace;
+  font-size: 12.5px;
+}
+
+.canal {
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: #f4f4f3;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.corps-editeur {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px 24px;
+}
+
+.ligne-champs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  > .rl-champ {
+    flex: 1 1 200px;
+  }
+}
+
+.zone-message {
+  padding: 12px 14px;
+  font:
+    400 14px/1.6 'Geist Mono',
+    monospace;
+  resize: vertical;
+}
+
+.titre-variables {
+  margin: 0 0 8px;
+  font-weight: 500;
+}
+
+.variables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: #eef3fd;
+    color: #1e3f8f;
+    font-family: 'Geist Mono', monospace;
+    font-size: 12.5px;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #f0f0ee;
+}
+
+.bouton-supprimer {
+  margin-right: auto;
+  color: var(--rl-erreur);
+}
+
+// Aperçu et appel
+.cote {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.apercu {
+  padding: 20px;
+
+  h2 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+}
+
+.boite-apercu {
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #f0f0ee;
+  background: var(--rl-fond);
+  overflow-wrap: anywhere;
+
+  .variable {
+    padding: 0 3px;
+    border-radius: 4px;
+    background: #eef3fd;
+    color: #1e3f8f;
+  }
+}
+
+.objet-apercu {
+  margin: 0 0 10px;
+  font-weight: 500;
+}
+
+// Le message garde ses retours à la ligne, comme dans l'email envoyé en texte brut.
+.message-apercu {
+  margin: 0;
+  color: #3f3f3d;
+  white-space: pre-wrap;
+}
+
+.appel {
+  border-radius: 16px;
+  background: var(--rl-encre);
+  color: #ededeb;
+  overflow: hidden;
+
+  pre {
+    margin: 0;
+    padding: 16px 18px;
+    font-family: 'Geist Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-x: auto;
+  }
+}
+
+.entete-appel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 8px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+  h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+  }
+}
+
+.bouton-copier {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.message-copie {
+  margin: 0;
+  padding: 0 18px;
+  font-size: 13px;
+
+  &:not(:empty) {
+    padding-bottom: 14px;
+  }
+}
+
+// Aucun modèle choisi
+.vide {
+  flex: 999 1 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 32px 24px;
+
+  p {
+    margin: 0;
+  }
+}
+
+// Dans la fenêtre de suppression, les boutons n'ont pas de trait au-dessus.
+.rl-fenetre .actions {
+  padding-top: 0;
+  border-top: 0;
+}

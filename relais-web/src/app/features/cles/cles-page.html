@@ -223,7 +223,7 @@
     </p>
   </div>
 
-  <dialog #fenetre class="fenetre" aria-labelledby="titre-revocation" (close)="fenetreFermee()">
+  <dialog #fenetre class="rl-fenetre" aria-labelledby="titre-revocation" (close)="fenetreFermee()">
     @if (cleARevoquer(); as cle) {
       <h2 id="titre-revocation">Révoquer la clé « {{ cle.nom }} » ?</h2>
       <p>
@@ -239,7 +239,7 @@
         </button>
         <button
           type="button"
-          class="rl-bouton bouton-danger"
+          class="rl-bouton rl-bouton-danger"
           [disabled]="revocationEnCours()"
           (click)="confirmerLaRevocation()"
         >
